@@ -281,7 +281,10 @@ a:hover { text-decoration-thickness: 2px; }
 mjx-container { color: var(--ink); }
 .story mjx-container[display="true"] {
   display: block;
-  margin: 1.6rem 0 !important;
+  /* kramdown puts block formulas directly in the page: give them the text column and centre them */
+  max-width: var(--column);
+  margin: 1.6rem auto !important;
+  text-align: center !important;
   padding: 0.6rem 0;
   overflow-x: auto;
   overflow-y: hidden;
