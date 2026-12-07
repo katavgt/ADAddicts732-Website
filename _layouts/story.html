@@ -12,9 +12,14 @@
   <link rel="stylesheet" href="{{ site.baseurl }}/assets/css/story.css">
   <!-- MathJax renders the $$ ... $$ formulas of the Markdown and the \( \) / \[ \] formulas of the HTML blocks -->
   <script>
-    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      // SVG output: sharp at every zoom level and no math web fonts to download.
+      // mtextInheritFont: words inside \text{...} use the page font instead of the math font.
+      svg: { fontCache: 'global', scale: 0.95, mtextInheritFont: true }
+    };
   </script>
-  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
 <body>
 

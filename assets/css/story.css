@@ -276,7 +276,21 @@ a:hover { text-decoration-thickness: 2px; }
 .method details[open] summary::before { content: "−"; }
 .method details > *:not(summary) { margin: 0 1.25rem 1rem; }
 .method details p, .method details li { font-size: 1.02rem; }
-.method mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
+
+/* Formulas (MathJax) */
+mjx-container { color: var(--ink); }
+.story mjx-container[display="true"] {
+  display: block;
+  margin: 1.6rem 0 !important;
+  padding: 0.6rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+/* Long display formulas scroll sideways on small screens instead of overflowing */
+.story mjx-container[display="true"] > svg { max-width: none; }
+.method mjx-container[display="true"] { margin: 1rem 1.25rem !important; }
+/* Keep inline formulas from pushing lines apart */
+.story p mjx-container:not([display="true"]), .story li mjx-container:not([display="true"]) { line-height: 0; }
 
 /* Four questions list in the introduction */
 .questions { list-style: none; padding: 0; counter-reset: q; }
@@ -311,4 +325,6 @@ a:hover { text-decoration-thickness: 2px; }
   .chapters { gap: 1rem; padding: 0 1rem; }
   .chapters-home { display: none; }
   .chapter-num { font-size: 3.25rem; }
+  /* Smaller display formulas on phones; the longest ones still scroll sideways */
+  .story mjx-container[display="true"] { font-size: 88%; }
 }
