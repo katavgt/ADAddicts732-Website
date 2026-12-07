@@ -274,26 +274,26 @@ a:hover { text-decoration-thickness: 2px; }
 .method summary::-webkit-details-marker { display: none; }
 .method summary::before { content: "+"; display: inline-block; width: 1.25rem; color: var(--hostile); font-weight: 800; }
 .method details[open] summary::before { content: "−"; }
-.method details > *:not(summary) { margin: 0 1.25rem 1rem; }
+.method details > *:not(summary):not(span) { margin: 0 1.25rem 1rem; }
 .method details p, .method details li { font-size: 1.02rem; }
 
-/* Formulas (MathJax) */
-mjx-container { color: var(--ink); }
-.story mjx-container[display="true"] {
+/* Formulas (KaTeX): LaTeX fonts, selectable text */
+.story .katex { font-size: 1.05em; color: var(--ink); }
+/* Formulas on their own line. kramdown puts them directly in the page, outside any paragraph,
+   so they get the width of the text column here and are centred inside it. */
+.story .katex-display {
   display: block;
-  /* kramdown puts block formulas directly in the page: give them the text column and centre them */
   max-width: var(--column);
-  margin: 1.6rem auto !important;
-  text-align: center !important;
-  padding: 0.6rem 0;
-  overflow-x: auto;
+  margin: 1.6rem auto;
+  padding: 0.35rem 0;
+  text-align: center;
+  overflow-x: auto;          /* long formulas scroll sideways on small screens */
   overflow-y: hidden;
 }
-/* Long display formulas scroll sideways on small screens instead of overflowing */
-.story mjx-container[display="true"] > svg { max-width: none; }
-.method mjx-container[display="true"] { margin: 1rem 1.25rem !important; }
-/* Keep inline formulas from pushing lines apart */
-.story p mjx-container:not([display="true"]), .story li mjx-container:not([display="true"]) { line-height: 0; }
+.story .katex-display > .katex { font-size: 1.12em; text-align: center; }
+.method .katex-display { margin: 1rem 1.25rem; }
+/* KaTeX wraps each formula on its own line in a <span>: let the formula itself do the layout */
+.story span:has(> .katex-display) { display: contents; }
 
 /* Four questions list in the introduction */
 .questions { list-style: none; padding: 0; counter-reset: q; }
@@ -329,5 +329,5 @@ mjx-container { color: var(--ink); }
   .chapters-home { display: none; }
   .chapter-num { font-size: 3.25rem; }
   /* Smaller display formulas on phones; the longest ones still scroll sideways */
-  .story mjx-container[display="true"] { font-size: 88%; }
+  .story .katex-display > .katex { font-size: 0.98em; }
 }
