@@ -163,10 +163,12 @@ Hostile replies, when they come, come early: half of the 180-day gap is already 
 
 ### Shared audiences, sharper replies
 
-<figure class="narrow">
-  <img src="{{ site.baseurl }}/assets/img/rq1_similarity_by_outcome.png" alt="Distribution of audience similarity by outcome" loading="lazy">
-  <figcaption>Figure 8. Audience similarity between A and B, by outcome, with random pairs as a reference.</figcaption>
-</figure>
+<div class="viz">
+  <p class="viz-title">Retaliation happens between communities that share an audience</p>
+  <p class="viz-sub">Audience similarity between A and B, by what followed the first attack. Hover a row for the numbers.</p>
+  <div data-chart="similarity"></div>
+  <p class="viz-caption">Figure 8. Median and middle half (25th to 75th percentile) of the audience similarity between A and B, by outcome, with random pairs as a reference.</p>
+</div>
 
 Pairs where B retaliates have the most similar audiences: a median cosine similarity of 0.62, compared with 0.52 for random pairs, 0.49 for renewed exchanges and 0.38 for silence. Sharing users does not make communities friendlier. It makes them more likely to notice each other, and to answer back.
 
@@ -251,19 +253,23 @@ Once we compare pairs that are equally active **and** share the same number of t
 
 ### More enemies in common, more new links
 
-<figure class="wide">
-  <img src="{{ site.baseurl }}/assets/img/rq2_dose_response.svg" alt="Connection rate by number of shared negative targets" loading="lazy">
-  <figcaption>Figure 10. Share of pairs that connect within 90 days, by number of shared negative targets, with 95% Wilson intervals. Pairs share communities, so they are not independent and these intervals are too narrow.</figcaption>
-</figure>
+<div class="viz">
+  <p class="viz-title">The more enemies two communities share, the more likely they are to connect</p>
+  <p class="viz-sub">Share of previously unlinked pairs that connect within 90 days. Whiskers: 95% Wilson intervals.</p>
+  <div data-chart="dose"></div>
+  <p class="viz-caption">Figure 10. Connection rate by number of shared negative targets. Pairs share communities, so they are not independent and these intervals are too narrow.</p>
+</div>
 
 The more enemies two communities share, the more likely they are to connect: from 0.78% with one shared enemy to 4.56% with six or more. But a larger overall overlap would produce exactly the same pattern, so this cannot separate the two explanations.
 
 ### The enemy of my enemy…
 
-<figure class="narrow">
-  <img src="{{ site.baseurl }}/assets/img/rq2_first_link_sign.svg" alt="Share of first new links that are negative, by group" loading="lazy">
-  <figcaption>Figure 11. Share of first new links that are negative, among pairs that connect within 90 days.</figcaption>
-</figure>
+<div class="viz">
+  <p class="viz-title">When "allies" meet, their first link is often hostile</p>
+  <p class="viz-sub">Share of first new links that are negative, among pairs that connect within 90 days.</p>
+  <div data-chart="firstsign"></div>
+  <p class="viz-caption">Figure 11. Sign of the first link between previously unlinked pairs, compared with all links in the data.</p>
+</div>
 
 When pairs with a shared enemy do connect, their **first link is hostile in 19.9% of cases**, compared with 8.8% in the reference group and 9.6% across all links. The pairs that connect most are communities like `drama`, `circlebroke2`, `shitpost` and `bestof`, and they often meet by attacking each other.
 
@@ -321,10 +327,12 @@ We also try a random forest. All choices are made on the validation period; only
 - **More is not better.** Network features and a random forest did not beat the detailed-history logistic regression.
 - **Escalation does not follow the most aggressive messages.** Attacks that get a hostile reply are longer and use more *we* and *they*, but contain slightly *less* anger and swearing.
 
-<figure class="wide">
-  <img src="{{ site.baseurl }}/assets/img/final_text_gain.svg" alt="Change in average precision when language features are added, on validation and test" loading="lazy">
-  <figcaption>Figure 14. Change in average precision when 15 language features are added to the detailed-history model, with 95% paired-bootstrap intervals.</figcaption>
-</figure>
+<div class="viz">
+  <p class="viz-title">The gain from text seen on validation vanished on the test period</p>
+  <p class="viz-sub">Change in average precision when the 15 language features are added to the detailed-history model. Lines: 95% paired-bootstrap intervals.</p>
+  <div data-chart="textgain"></div>
+  <p class="viz-caption">Figure 14. Both intervals include zero: the language of the attack gives no reliable improvement.</p>
+</div>
 
 ### If you could only watch a few attacks
 
@@ -339,10 +347,12 @@ On the test period, the final model scores **AP = 0.199** (95% CI 0.124–0.288)
 
 The model is useful for prioritising, but far from perfect. Its top 1% (67 attacks) holds 20 escalations and 47 false alerts. Even the very top of the ranking is often wrong: the test event ranked highest by the model with text, `nintendoswitch` → `tomorrow`, was never answered.
 
-<figure class="wide">
-  <img src="{{ site.baseurl }}/assets/img/final_feature_importance.svg" alt="Permutation importance of the features of the detailed-history model" loading="lazy">
-  <figcaption>Figure 16. Drop in validation average precision when each feature is scrambled (permutation importance).</figcaption>
-</figure>
+<div class="viz">
+  <p class="viz-title">What the model looks at: the relationship and the target's recent activity</p>
+  <p class="viz-sub">Drop in average precision (from 0.242) when one feature is scrambled. Whiskers: ± 1 standard deviation over 10 scrambles.</p>
+  <div data-chart="importance"></div>
+  <p class="viz-caption">Figure 16. Permutation importance of the seven most important features of the detailed-history model, on validation.</p>
+</div>
 
 What does the model look at? Scrambling whether **B had linked to A before** drops its average precision from 0.242 to about 0.05, and scrambling **B's activity in the last 30 days** drops it to about 0.08. This shows what the model uses, not what *causes* escalation.
 

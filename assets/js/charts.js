@@ -97,14 +97,15 @@
   function tableView(parent, caption, headers, rows) {
     var det = html("details", { "class": "table-view" }, parent);
     html("summary", {}, det, "Show the numbers");
-    var t = html("table", {}, det);
-    html("caption", {}, t, caption);
+    var wrap = html("div", { "class": "table-scroll" }, det);
+    html("p", { "class": "table-caption" }, wrap, caption);
+    var t = html("table", {}, wrap);
     var tr = html("tr", {}, html("thead", {}, t));
-    headers.forEach(function (h) { html("th", { scope: "col" }, tr, h); });
+    headers.forEach(function (h, i) { html("th", { scope: "col", "class": i ? "num" : "" }, tr, h); });
     var tb = html("tbody", {}, t);
     rows.forEach(function (r) {
       var row = html("tr", {}, tb);
-      r.forEach(function (c, i) { html(i ? "td" : "th", i ? {} : { scope: "row" }, row, c); });
+      r.forEach(function (c, i) { html(i ? "td" : "th", i ? { "class": "num" } : { scope: "row" }, row, c); });
     });
   }
 
@@ -293,7 +294,7 @@
     }
     responsive(box, draw);
     tableView(root, "Share of first negative links followed within 90 days by a hostile reply from B, or by any further link, by prior links and by tercile of B's activity",
-      ["Prior links", "Hostile reply: low", "medium", "high", "Any further link: low", "medium", "high"],
+      ["Prior links", "Hostile reply, low activity", "Hostile reply, medium", "Hostile reply, high", "Any further link, low", "Any further link, medium", "Any further link, high"],
       A.bins.map(function (b, i) {
         return [A.labels[i]].concat(A.terciles.map(function (t) { return pct(A.retaliation[t][i]); }))
           .concat(A.terciles.map(function (t) { return pct(A.continued[t][i]); }));
@@ -396,7 +397,7 @@
       "Comparing pairs that are equally active and share the same number of targets: the gap disappears."
     ];
     var bar = html("div", { "class": "viz-bar" }, root);
-    controls(bar, "Comparison", R.steps.map(function (s, i) { return { id: i, label: (i + 1) + ". " + s.label }; }), 0,
+    controls(bar, "Comparison", R.steps.map(function (s, i) { return { id: i, label: ["Raw", "Same activity", "Same activity and overlap"][i] }; }), 0,
       function (id) { step = id; update(); });
     var box = html("div", { "class": "viz-hbars" }, root);
     var ratioBox = html("div", { "class": "viz-ratio" }, box);
@@ -614,11 +615,211 @@
       }));
   };
 
+
+  // ---------- shared renderers ----------
+  // Bar with a rounded data end and a square baseline end.
+  function barPath(x0, y, w, h) {
+    var r = Math.min(4, w / 2, h / 2);
+    if (w <= 0) return "";
+    return "M" + x0 + "," + y + "h" + (w - r) + "a" + r + "," + r + " 0 0 1 " + r + "," + r +
+      "v" + (h - 2 * r) + "a" + r + "," + r + " 0 0 1 " + (-r) + "," + r + "h" + (-(w - r)) + "z";
+  }
+
+  // Horizontal bars, optional confidence whiskers. cfg.rows: {label, value, lo, hi, color, tip()}
+  function hbarChart(box, W, cfg) {
+    box.textContent = "";
+    var narrow = W < 560, rowH = cfg.rowH || 44, barH = 18;
+    var m = { l: narrow ? (cfg.labelNarrow || 128) : (cfg.label || 230), r: 64, t: 6, b: 46 };
+    var H = m.t + rowH * cfg.rows.length + m.b, iw = W - m.l - m.r;
+    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": cfg.aria }, box);
+    function X(v) { return m.l + iw * v / cfg.max; }
+    (narrow && cfg.ticksNarrow ? cfg.ticksNarrow : cfg.ticks).forEach(function (v) {
+      svg("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: v === 0 ? C.rule : C.grid }, s);
+      text(s, X(v), H - m.b + 18, cfg.fmt(v), { "text-anchor": "middle", "class": "viz-tick" });
+    });
+    text(s, m.l + iw / 2, H - 6, narrow && cfg.axisNarrow ? cfg.axisNarrow : cfg.axis, { "text-anchor": "middle", "class": "viz-axis-title" });
+    cfg.rows.forEach(function (r, i) {
+      var y = m.t + rowH * (i + 0.5);
+      var lines = wrapLabel(narrow && r.short ? r.short : r.label, narrow ? 16 : 42);
+      var t = text(s, m.l - 12, y + 4 - (lines.length - 1) * 8, "", { "text-anchor": "end", "class": "viz-label" });
+      lines.forEach(function (l, k) { var ts = svg("tspan", { x: m.l - 12, dy: k ? 16 : 0 }, t); ts.textContent = l; });
+      svg("path", { d: barPath(X(0), y - barH / 2, Math.max(0, X(r.value) - X(0)), barH), fill: r.color }, s);
+      var end = r.value;
+      if (r.lo !== undefined) {
+        svg("line", { x1: X(r.lo), x2: X(r.hi), y1: y, y2: y, stroke: C.ink, "stroke-width": 1.5 }, s);
+        [r.lo, r.hi].forEach(function (v) { svg("line", { x1: X(v), x2: X(v), y1: y - 5, y2: y + 5, stroke: C.ink, "stroke-width": 1.5 }, s); });
+        end = Math.max(r.value, r.hi);
+      }
+      text(s, X(end) + 8, y + 4, cfg.valueFmt(r.value), { "class": "viz-value", "font-weight": 600 });
+      var hit = svg("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent", "class": "viz-hit" }, s);
+      bindTip(hit, r.tip);
+    });
+  }
+  function wrapLabel(str, max) {
+    if (str.length <= max) return [str];
+    var words = str.split(" "), lines = [""];
+    words.forEach(function (w) {
+      var cur = lines[lines.length - 1];
+      if ((cur + " " + w).trim().length > max && cur) lines.push(w); else lines[lines.length - 1] = (cur + " " + w).trim();
+    });
+    return lines.slice(0, 2);
+  }
+
+  // =====================================================================
+  // RQ1. Audience similarity by outcome (interquartile range + median)
+  // =====================================================================
+  charts.similarity = function (root) {
+    var rows = D.similarity.slice().sort(function (a, b) { return b.median - a.median; });
+    var random = D.similarity.filter(function (r) { return r.id === "random"; })[0];
+    var box = html("div", { "class": "viz-plot" }, root);
+    responsive(box, function (W) {
+      box.textContent = "";
+      var narrow = W < 560, rowH = 42, m = { l: narrow ? 120 : 170, r: 24, t: 26, b: 46 };
+      var H = m.t + rowH * rows.length + m.b, iw = W - m.l - m.r;
+      var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img",
+        "aria-label": "Median and interquartile range of audience similarity between A and B, by outcome" }, box);
+      function X(v) { return m.l + iw * v; }
+      [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(function (v) {
+        svg("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: C.grid }, s);
+        text(s, X(v), H - m.b + 18, v.toFixed(1), { "text-anchor": "middle", "class": "viz-tick" });
+      });
+      svg("line", { x1: X(random.median), x2: X(random.median), y1: m.t - 6, y2: H - m.b, stroke: "#9aa7b4", "stroke-width": 1.5 }, s);
+      text(s, X(random.median), m.t - 12, "random pairs: " + random.median.toFixed(2), { "text-anchor": "middle", "class": "viz-tick" });
+      text(s, m.l + iw / 2, H - 6, narrow ? "Audience similarity" : "Audience similarity between A and B (cosine)", { "text-anchor": "middle", "class": "viz-axis-title" });
+      rows.forEach(function (r, i) {
+        var y = m.t + rowH * (i + 0.5), col = r.id === "random" ? "#9aa7b4" : C.outcome[r.id];
+        text(s, m.l - 12, y + 4, r.label, { "text-anchor": "end", "class": "viz-label", "font-weight": r.id === "retaliation" ? 600 : 400 });
+        svg("rect", { x: X(r.q25), y: y - 5, width: X(r.q75) - X(r.q25), height: 10, rx: 5, fill: col, "fill-opacity": 0.35 }, s);
+        svg("circle", { cx: X(r.median), cy: y, r: 6.5, fill: col, stroke: "#fff", "stroke-width": 2 }, s);
+        text(s, X(r.q75) + 8, y + 4, r.median.toFixed(2), { "class": "viz-value", "font-weight": 600 });
+        var hit = svg("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent", "class": "viz-hit" }, s);
+        bindTip(hit, function () { return { title: r.label + " (" + num(r.n) + " pairs)", lines: [
+          { value: r.median.toFixed(2), label: "median similarity", color: col },
+          { value: r.q25.toFixed(2) + " to " + r.q75.toFixed(2), label: "middle half of pairs" },
+          { value: r.mean.toFixed(2), label: "mean" }] }; });
+      });
+    });
+    var leg = html("div", { "class": "viz-legend viz-legend-under" }, root);
+    var a = html("span", {}, leg); html("i", { "class": "key-dot" }, a); a.appendChild(document.createTextNode("median"));
+    var b = html("span", {}, leg); html("i", { "class": "key-range" }, b); b.appendChild(document.createTextNode("middle half of the pairs (25th to 75th percentile)"));
+    tableView(root, "Audience similarity (cosine) between A and B, by outcome of the first negative link (pairs where both have an embedding)",
+      ["Outcome", "Pairs", "25th percentile", "Median", "75th percentile", "Mean"],
+      rows.map(function (r) { return [r.label, num(r.n), r.q25.toFixed(2), r.median.toFixed(2), r.q75.toFixed(2), r.mean.toFixed(2)]; }));
+  };
+
+  // =====================================================================
+  // RQ2. Dose-response and sign of the first new link
+  // =====================================================================
+  charts.dose = function (root) {
+    var rows = D.dose.map(function (d) {
+      return { label: d.label + (d.label === "1" ? " shared enemy" : " shared enemies"), short: d.label, value: d.rate, lo: d.lo, hi: d.hi, color: C.hostile,
+        tip: function () { return { title: d.label + (d.label === "1" ? " shared negative target" : " shared negative targets"), lines: [
+          { value: pct(d.rate, 2), label: "connect within 90 days", color: C.hostile },
+          { value: pct(d.lo, 2) + " to " + pct(d.hi, 2), label: "95% Wilson interval" },
+          { value: num(d.new_links) + " of " + num(d.pairs), label: "pairs" }] }; } };
+    });
+    var box = html("div", { "class": "viz-plot" }, root);
+    responsive(box, function (W) {
+      hbarChart(box, W, { rows: rows, max: 0.06, ticks: [0, 0.02, 0.04, 0.06], fmt: function (v) { return pct(v, 0); },
+        valueFmt: function (v) { return pct(v, 2); }, label: 170, labelNarrow: 100,
+        axis: "Share of previously unlinked pairs that connect within 90 days", axisNarrow: "Connect within 90 days",
+        aria: "Share of pairs that connect within 90 days by number of shared negative targets" });
+    });
+    tableView(root, "Previously unlinked pairs with at least one shared negative target before 1 January 2016, by number of shared negative targets",
+      ["Shared negative targets", "Pairs", "Connect within 90 days", "Share", "95% Wilson interval"],
+      D.dose.map(function (d) { return [d.label, num(d.pairs), num(d.new_links), pct(d.rate, 2), pct(d.lo, 2) + "–" + pct(d.hi, 2)]; }));
+  };
+
+  charts.firstsign = function (root) {
+    var colors = [C.hostile, C.other, "#b9c3cd"];
+    var rows = D.first_sign.map(function (d, i) {
+      return { label: d.label, short: ["Shared enemy", "Reference", "All links"][i], value: d.share, color: colors[i],
+        tip: function () { return { title: d.label, lines: [{ value: pct(d.share), label: i < 2 ? "of " + num(d.n) + " first new links are negative" : "of all " + num(d.n) + " links are negative", color: colors[i] }] }; } };
+    });
+    var box = html("div", { "class": "viz-plot" }, root);
+    responsive(box, function (W) {
+      hbarChart(box, W, { rows: rows, max: 0.25, ticks: [0, 0.05, 0.1, 0.15, 0.2, 0.25], ticksNarrow: [0, 0.1, 0.2], fmt: function (v) { return pct(v, 0); },
+        valueFmt: function (v) { return pct(v); }, label: 230, labelNarrow: 96,
+        axis: "Share of links that are negative", aria: "Share of first new links that are negative, by group" });
+    });
+    tableView(root, "Sign of the first link between previously unlinked pairs that connect within 90 days",
+      ["Group", "Links", "Negative"], D.first_sign.map(function (d) { return [d.label, num(d.n), pct(d.share)]; }));
+  };
+
+  // =====================================================================
+  // RQ3. Gain from adding language features (validation vs test)
+  // =====================================================================
+  charts.textgain = function (root) {
+    var G = D.text_gain;
+    var box = html("div", { "class": "viz-plot" }, root);
+    responsive(box, function (W) {
+      box.textContent = "";
+      var narrow = W < 560, rowH = 62, m = { l: narrow ? 100 : 190, r: 30, t: 34, b: 46 };
+      var H = m.t + rowH * G.length + m.b, iw = W - m.l - m.r, lo = -0.06, hi = 0.1;
+      var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img",
+        "aria-label": "Change in average precision when language features are added, on validation and on test, with 95% intervals" }, box);
+      function X(v) { return m.l + iw * (v - lo) / (hi - lo); }
+      [-0.05, 0, 0.05, 0.1].forEach(function (v) {
+        svg("line", { x1: X(v), x2: X(v), y1: m.t - 8, y2: H - m.b, stroke: v === 0 ? "#9aa7b4" : C.grid, "stroke-width": v === 0 ? 1.5 : 1 }, s);
+        text(s, X(v), H - m.b + 18, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2), { "text-anchor": "middle", "class": "viz-tick" });
+      });
+      text(s, X(0) - 8, m.t - 14, "← text hurts", { "text-anchor": "end", "class": "viz-tick" });
+      text(s, X(0) + 8, m.t - 14, "text helps →", { "class": "viz-tick" });
+      text(s, m.l + iw / 2, H - 6, narrow ? "Change in average precision" : "Change in average precision when the 15 language features are added", { "text-anchor": "middle", "class": "viz-axis-title" });
+      G.forEach(function (g, i) {
+        var y = m.t + rowH * (i + 0.5), col = i ? C.hostile : C.other;
+        text(s, m.l - 14, y, g.label, { "text-anchor": "end", "class": "viz-label", "font-weight": 600 });
+        if (!narrow) text(s, m.l - 14, y + 16, g.sub, { "text-anchor": "end", "class": "viz-tick" });
+        svg("line", { x1: X(g.lo), x2: X(g.hi), y1: y, y2: y, stroke: col, "stroke-width": 2.5, "stroke-linecap": "round" }, s);
+        svg("circle", { cx: X(g.diff), cy: y, r: 7, fill: col, stroke: "#fff", "stroke-width": 2 }, s);
+        text(s, X(g.diff), y - 14, (g.diff >= 0 ? "+" : "−") + Math.abs(g.diff).toFixed(3), { "text-anchor": "middle", "class": "viz-value", "font-weight": 600 });
+        var hit = svg("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent", "class": "viz-hit" }, s);
+        bindTip(hit, function () { return { title: g.label + ": " + g.sub, lines: [
+          { value: (g.diff >= 0 ? "+" : "−") + Math.abs(g.diff).toFixed(3), label: "change in average precision", color: col },
+          { value: (g.lo >= 0 ? "+" : "−") + Math.abs(g.lo).toFixed(3) + " to " + (g.hi >= 0 ? "+" : "−") + Math.abs(g.hi).toFixed(3), label: "95% paired-bootstrap interval" },
+          { value: pct(g.better, 0), label: "of resamples where text helps" }] }; });
+      });
+    });
+    tableView(root, "Detailed-history model with and without the 15 language features: change in average precision",
+      ["Period", "Change", "95% interval", "Resamples where text helps"],
+      G.map(function (g) { return [g.label, g.diff.toFixed(3), g.lo.toFixed(3) + " to " + g.hi.toFixed(3), pct(g.better, 0)]; }));
+  };
+
+  // =====================================================================
+  // RQ3. Permutation importance of the detailed-history model
+  // =====================================================================
+  charts.importance = function (root) {
+    var I = D.importance, top = I.rows.slice(0, 7);
+    var rows = top.map(function (r, i) {
+      var shortLabels = { target_activity: "B's activity, all time", target_negative_share: "B's hostile share",
+        days_since_pair_link: "Days since last A–B link", target_activity_30d: "B's activity, last 30 days" };
+      return { label: r.label, short: shortLabels[r.id], value: r.mean, lo: Math.max(0, r.mean - r.sd), hi: r.mean + r.sd, color: i < 2 ? C.model : "#7f9cbc",
+        tip: function () { return { title: r.label, lines: [
+          { value: "−" + r.mean.toFixed(3), label: "average precision when scrambled", color: C.model },
+          { value: (I.ap - r.mean).toFixed(3), label: "average precision left (from " + I.ap.toFixed(3) + ")" },
+          { value: "± " + r.sd.toFixed(3), label: "SD over 10 scrambles" }] }; } };
+    });
+    var box = html("div", { "class": "viz-plot" }, root);
+    responsive(box, function (W) {
+      hbarChart(box, W, { rows: rows, max: 0.22, ticks: [0, 0.05, 0.1, 0.15, 0.2], ticksNarrow: [0, 0.1, 0.2], fmt: function (v) { return v.toFixed(2); },
+        valueFmt: function (v) { return v.toFixed(3); }, label: 300, labelNarrow: 150, rowH: 46,
+        axis: "Drop in average precision when the feature is scrambled", axisNarrow: "Drop in average precision",
+        aria: "Permutation importance of the features of the detailed-history model" });
+    });
+    tableView(root, "Permutation importance on validation: mean drop in average precision over 10 scrambles (± standard deviation, not a confidence interval)",
+      ["Feature", "Mean drop", "SD"], I.rows.map(function (r) { return [r.label, r.mean.toFixed(4), r.sd.toFixed(4)]; }));
+  };
+
   // ---------- mount ----------
   function mount() {
     document.querySelectorAll("[data-chart]").forEach(function (el) {
       var f = charts[el.getAttribute("data-chart")];
-      if (f && !el.__mounted) { el.__mounted = true; f(el); }
+      if (f && !el.__mounted) {
+        el.__mounted = true; f(el);
+        // Keep the caption right under the chart; the number table comes last.
+        var viz = el.closest(".viz"), tv = el.querySelector(".table-view");
+        if (viz && tv) viz.appendChild(tv);
+      }
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();

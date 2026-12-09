@@ -1242,5 +1242,213 @@ window.STORY_DATA = {
    "sources20": 325,
    "share20": 0.7721
   }
+ },
+ "similarity": [
+  {
+   "id": "retaliation",
+   "label": "Retaliation",
+   "n": 590,
+   "mean": 0.5981,
+   "q25": 0.4255,
+   "median": 0.6151,
+   "q75": 0.801
+  },
+  {
+   "id": "renewed_exchange",
+   "label": "Renewed exchange",
+   "n": 7938,
+   "mean": 0.4947,
+   "q25": 0.2824,
+   "median": 0.4914,
+   "q75": 0.716
+  },
+  {
+   "id": "target_inactive",
+   "label": "Target inactive",
+   "n": 2182,
+   "mean": 0.4595,
+   "q25": 0.2966,
+   "median": 0.4405,
+   "q75": 0.6256
+  },
+  {
+   "id": "silence",
+   "label": "Silence",
+   "n": 16540,
+   "mean": 0.3954,
+   "q25": 0.2211,
+   "median": 0.3822,
+   "q75": 0.5603
+  },
+  {
+   "id": "repeated_attack",
+   "label": "Repeated attack",
+   "n": 851,
+   "mean": 0.3843,
+   "q25": 0.2258,
+   "median": 0.3741,
+   "q75": 0.5333
+  },
+  {
+   "id": "random",
+   "label": "Random pairs",
+   "n": 19999,
+   "mean": 0.5448,
+   "q25": 0.3743,
+   "median": 0.5233,
+   "q75": 0.7904
+  }
+ ],
+ "dose": [
+  {
+   "label": "1",
+   "pairs": 102655,
+   "new_links": 798,
+   "rate": 0.0078,
+   "lo": 0.0073,
+   "hi": 0.0083
+  },
+  {
+   "label": "2",
+   "pairs": 7765,
+   "new_links": 198,
+   "rate": 0.0255,
+   "lo": 0.0222,
+   "hi": 0.0292
+  },
+  {
+   "label": "3–5",
+   "pairs": 4006,
+   "new_links": 118,
+   "rate": 0.0295,
+   "lo": 0.0247,
+   "hi": 0.0352
+  },
+  {
+   "label": "6+",
+   "pairs": 1424,
+   "new_links": 65,
+   "rate": 0.0456,
+   "lo": 0.036,
+   "hi": 0.0578
+  }
+ ],
+ "first_sign": [
+  {
+   "label": "Shared negative target",
+   "n": 1179,
+   "share": 0.1985
+  },
+  {
+   "label": "Shared non-negative target only",
+   "n": 1427,
+   "share": 0.0876
+  },
+  {
+   "label": "All links, 2014–2017",
+   "n": 858488,
+   "share": 0.0958
+  }
+ ],
+ "text_gain": [
+  {
+   "label": "Validation",
+   "sub": "used to develop the models",
+   "diff": 0.037,
+   "lo": -0.0107,
+   "hi": 0.0761,
+   "better": 0.926
+  },
+  {
+   "label": "Test",
+   "sub": "never seen, evaluated once",
+   "diff": -0.0016,
+   "lo": -0.0373,
+   "hi": 0.0392,
+   "better": 0.502
+  }
+ ],
+ "importance": {
+  "ap": 0.2416,
+  "rows": [
+   {
+    "id": "prior_reverse",
+    "label": "B had linked to A before",
+    "mean": 0.1938,
+    "sd": 0.0075
+   },
+   {
+    "id": "target_activity_30d",
+    "label": "B's activity in the last 30 days",
+    "mean": 0.1596,
+    "sd": 0.0136
+   },
+   {
+    "id": "target_activity",
+    "label": "B's activity before the attack (all time)",
+    "mean": 0.0908,
+    "sd": 0.0141
+   },
+   {
+    "id": "target_negative_share",
+    "label": "Share of B's links that are hostile",
+    "mean": 0.0689,
+    "sd": 0.0102
+   },
+   {
+    "id": "no_prior_pair_link",
+    "label": "A and B had never linked",
+    "mean": 0.0689,
+    "sd": 0.0244
+   },
+   {
+    "id": "prior_same",
+    "label": "A had linked to B before",
+    "mean": 0.0357,
+    "sd": 0.0107
+   },
+   {
+    "id": "days_since_pair_link",
+    "label": "Days since the last A–B link",
+    "mean": 0.0327,
+    "sd": 0.0088
+   },
+   {
+    "id": "prior_reverse_negative_share",
+    "label": "Share of B → A links that were hostile",
+    "mean": 0.0059,
+    "sd": 0.0062
+   },
+   {
+    "id": "source_activity",
+    "label": "A's activity before the attack (all time)",
+    "mean": 0.0027,
+    "sd": 0.0046
+   },
+   {
+    "id": "source_activity_30d",
+    "label": "A's activity in the last 30 days",
+    "mean": 0.0023,
+    "sd": 0.0061
+   },
+   {
+    "id": "link_location",
+    "label": "Link in title or body",
+    "mean": 0.0001,
+    "sd": 0.0047
+   },
+   {
+    "id": "source_negative_share",
+    "label": "Share of A's links that are hostile",
+    "mean": -0.0009,
+    "sd": 0.0048
+   },
+   {
+    "id": "prior_reverse_negative",
+    "label": "Hostile links from B to A before",
+    "mean": -0.0045,
+    "sd": 0.0047
+   }
+  ]
  }
 };
