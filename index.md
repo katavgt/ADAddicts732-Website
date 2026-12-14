@@ -378,30 +378,90 @@ What does the model look at? Scrambling whether **B had linked to A before** dro
   <p class="chapter-q">Do hostile posts come in recurring styles? Do some communities favour particular ones, and is the style associated with the target's response?</p>
 </header>
 
-Chapter 3 showed that the overall tone of an attack says little about the reply. But "tone" averages very different things: an insult, a mocking screenshot, a long argued criticism, a call to brigade. This chapter asks whether hostile posts fall into distinct **styles**.
+Chapter 3 showed that the overall tone of an attack says little about the reply. But "tone" averages very different things: an insult, a mocking remark, a long argued criticism. This chapter asks whether hostile posts fall into distinct **styles**, using the 86 text features of each post.
 
-### How much material is there?
+### The material
 
-We work with one row per hostile post, not per link, and analyse links in post bodies and in titles separately, because their text features describe different texts.
+We work with one row per hostile post, not per link, and analyse links in post bodies and in titles separately: a body is a whole post (median 712 characters, 6 sentences), a title a single line (95 characters, 1 sentence).
 
 | | Body links | Title links |
 |---|---:|---:|
 | Hostile posts | 18,896 | 61,140 |
 | Communities that posted one | 4,154 | 6,217 |
-| Communities with at least 20 hostile posts | 125 | 325 |
-| Share of hostile posts from these communities | 53% | 77% |
+| Communities with at least 20 hostile and 20 other posts | 125 | 323 |
+| Hostile posts analysed | 9,976 | 47,165 |
+| Text features kept (of 86) | 77 | 68 |
 
-Hostility is concentrated: a few hundred communities write most hostile posts, and the top 1% of sources alone write 39% of hostile body posts and 57% of hostile titles. Using the [Arctic Shift](https://arctic-shift.photon-reddit.com) Reddit archive, we retrieved the text of almost every hostile body post (99.98%), so the styles can be checked by reading real posts. Title texts could not be retrieved.
+Hostility is concentrated: the top 1% of source communities write 39% of hostile body posts and 57% of hostile titles. Using the [Arctic Shift](https://arctic-shift.photon-reddit.com) Reddit archive, we retrieved the text of almost every hostile post (99.97% of bodies, 99.98% of titles), so every pattern can be checked by reading real posts.
 
-### The plan
+Reading 20 random hostile body posts was sobering: **only about half are clearly hostile** towards the linked community. The others are posts about a painful topic (depression, anxiety, crime) or friendly cross-references that the sentiment classifier flagged as negative. Some clearly sarcastic posts even get a strongly *positive* sentiment score. Whatever structure we find has to be read with this noise in mind.
 
-1. **Prepare the features:** log of counts, removal of redundant features (post length alone appears in eight nearly identical forms), and subtraction of each source's usual way of writing, so that a style is not just "how `subredditdrama` always writes".
-2. **Find structure:** principal component analysis, then k-means and DBSCAN, checked with the silhouette score and stability across runs. If clusters are weak, we keep continuous style dimensions instead.
-3. **Name the styles by reading posts,** not by reading cluster averages.
-4. **Test specialisation** by permutation: do some communities favour a style more than chance would?
-5. **Link styles to chapter 1:** is a given style more often followed by silence, a renewed exchange or retaliation?
+### Separating the attack from the community
 
-<aside class="note"><p><strong>Status:</strong> this chapter is in progress. So far we have measured the sample and explored the features. The styles and their link to the replies will be added here.</p></aside>
+Each community has its own way of writing: `subredditdrama` posts long commentaries, a meme community posts one line. If we compared raw posts, we would mostly rediscover communities, not ways of attacking. So for each hostile post, we subtract the **usual writing of its own community**, measured on that community's non-hostile posts.
+
+<div class="viz">
+  <p class="viz-title">Once each community's usual writing is removed, little of the community remains</p>
+  <p class="viz-sub">Share of the variation of each feature, among hostile posts, that is explained by which community wrote them. Switch between bodies and titles.</p>
+  <div data-chart="baseline"></div>
+  <p class="viz-caption">Figure 17. Share of variance explained by the source community (η²), for the ten most community-dependent features of post bodies, before and after subtracting each community's baseline.</p>
+</div>
+
+The median share falls from 15.7% to 2.1% in bodies and from 6.0% to 1.9% in titles. Relative to their community's usual posts, hostile posts contain more anger, negative emotion, swear words and sexual words, and have a lower overall sentiment. The shift is far larger in titles (+1.0 to +1.9 standard deviations on the main hostility features) than in bodies (+0.2 to +0.4): in a short title, a single hostile word changes everything, and the classifier may rely more on explicit words when it only sees a title.
+
+### Dimensions of hostile writing
+
+A principal component analysis finds the directions along which hostile posts vary most. We keep only the dimensions that pass two tests: they explain more variance than in shuffled data, and they stay the same when other communities are sampled. That leaves **8 stable dimensions in bodies** (43% of the variance) and **11 in titles** (47%).
+
+<div class="viz">
+  <p class="viz-title">Hostile posts vary along several independent dimensions</p>
+  <p class="viz-sub">The features most correlated with each of the first four stable dimensions. Pick a location and a dimension.</p>
+  <div data-chart="dimensions"></div>
+  <p class="viz-caption">Figure 18. Loadings of the six features with the largest absolute correlation with each dimension. Blue features are higher at the high end of the dimension, orange ones at the low end. Names come from reading the posts at both ends; dimension 4 is named from its loadings only.</p>
+</div>
+
+In post bodies, the first dimension describes the **format** of the post (written sentences against a bare link) rather than a style of attack. The second one is the most recognisable: **verbal aggression**, with abusive rants at one end and calm link-sharing at the other. In titles, the first dimension separates long descriptive titles from **one- to three-word profane exclamations**. Body and title dimensions only partly match (cosine similarity at most 0.52 to 0.67): the same themes recur, combined differently in a single line.
+
+### Clusters or a continuum?
+
+If hostility came in a few distinct styles, posts would form separate groups in this space. A clustering algorithm always returns groups, even when there are none, so we compare k-means with the same algorithm run on a **cloud without clusters** that has the same spread on every dimension.
+
+<div class="viz">
+  <p class="viz-title">No clear clusters: hostile posts form one continuous cloud</p>
+  <p class="viz-sub">How well posts fit their k-means cluster (mean silhouette; higher means better-separated groups), compared with a cloud without clusters. Hover a value of k.</p>
+  <div data-chart="silhouette"></div>
+  <p class="viz-caption">Figure 19. Mean silhouette of k-means for k = 2 to 10 on the stable dimensions, against a Gaussian cloud with the same variance on each dimension. Shading: reading scale of Kaufman and Rousseeuw (1990).</p>
+</div>
+
+The best split is always k = 2, with a silhouette of 0.31 in bodies and 0.19 in titles: weak at best, and only slightly above the cloud without clusters (0.24 and 0.14). That split simply cuts the cloud in two along the first dimension: in bodies, it separates link-only posts (27%) from written ones (73%). For k ≥ 3, it falls to 0.12–0.17 in bodies and 0.08–0.09 in titles, close to the cloud without clusters.
+
+A density-based method (DBSCAN) agrees. Across all the settings we tried, it finds at most one sizable group surrounded by scattered posts. The only small groups it isolates are templates, not styles: 10 `askreddit` posts that all read "Inspired by this: [link]", and 19 circlejerk titles repeating the "DAE hate…?" meme. Removing the format dimension, or keeping every dimension, lowers the silhouette further.
+
+> Hostile posts do not come in a few discrete styles. They vary continuously along several dimensions, the clearest being how aggressive and profane the wording is. "Styles of hostility" are therefore best described as positions on these dimensions, not as categories.
+
+<div class="method">
+<details>
+<summary>Method: baselines, PCA and clustering</summary>
+<p><strong>Features.</strong> Features equal to zero in more than 90% of posts are dropped, and of each pair with \(\lvert\text{Spearman}\rvert \ge 0.9\) one is dropped (post length is kept as the number of words). Counts and per-sentence averages are transformed with \(\log(1+x)\), and every feature is clipped to its 0.5% and 99.5% quantiles.</p>
+<p><strong>Baseline.</strong> For a hostile post \(p\) of community \(s\) and a feature \(j\), with \(b_{sj}\) the mean of feature \(j\) over the non-hostile posts of \(s\):</p>
+\[d_{pj} = x_{pj} - b_{sj}, \qquad z_{pj} = \frac{d_{pj} - \bar d_j}{\mathrm{sd}(d_j)}\]
+<p>The share of variance explained by the community is \(\eta^2_j = \text{between-community variance} / \text{total variance}\) of feature \(j\) among hostile posts.</p>
+<p><strong>PCA.</strong> \(Z \approx S\,L^\top\), where the loadings \(L\) give the correlation between each feature and each component. A component is kept if it explains more variance than the same-rank component of data whose columns were shuffled independently (95th percentile over 20 shuffles), and if it is recovered when communities are resampled (median \(\lvert\cos\rvert \ge 0.9\) over 50 bootstrap samples of communities, components matched with the Hungarian algorithm).</p>
+<p><strong>Silhouette.</strong> For a post \(i\), with \(a(i)\) its mean distance to the posts of its own cluster and \(b(i)\) to those of the closest other cluster:</p>
+\[s(i) = \frac{b(i) - a(i)}{\max\big(a(i),\, b(i)\big)}\]
+<p>k-means is run 10 times per k; the agreement between runs is measured by the adjusted Rand index. The rule fixed in advance: clear clusters need a silhouette of at least 0.5, above the cloud without clusters, with stable partitions (median ARI \(\ge 0.9\)), or at least two DBSCAN clusters holding 1% of the posts each with a silhouette of at least 0.5. DBSCAN uses min_pts = 2 × the number of dimensions and eps at six quantiles of the k-distance, on 10,000 posts per location.</p>
+</details>
+</div>
+
+### What comes next
+
+Because there are no discrete styles, the next steps work with each post's **position on the dimensions**:
+
+1. **Name the remaining dimensions** by reading posts at both ends.
+2. **Test specialisation:** do some communities sit consistently at one end of a dimension, more than chance would allow (permutation test on communities' mean scores)?
+3. **Link to chapter 1:** are posts at one end of a dimension, for example the most aggressive ones, more often followed by silence, a renewed exchange or retaliation?
+
+<aside class="note"><p><strong>Status:</strong> this chapter is in progress. The specialisation test and the link with the replies will be added here.</p></aside>
 
 <h2 id="conclusion">What we learned</h2>
 
@@ -415,9 +475,11 @@ Hostility is concentrated: a few hundred communities write most hostile posts, a
 
 **The enemy of my enemy is not obviously my friend.** A common target does not make two communities more likely to connect once overlap is taken into account, and when they do connect, their first link is negative twice as often as usual.
 
+**Hostility is a continuum, not a set of styles.** Once each community's usual writing is removed, hostile posts form one continuous cloud. They vary along several dimensions, the clearest being how aggressive and profane the wording is, but they do not split into distinct groups.
+
 ### Limitations
 
-- The sentiment label is a classifier's prediction, not ground truth.
+- The sentiment label is a classifier's prediction, not ground truth. In a random sample of 20 hostile body posts, only about half were clearly hostile towards the linked community.
 - A reverse link is not proof of a deliberate reply, and silence in the hyperlink network does not mean silence on Reddit.
 - Embeddings cover active communities better, and they are learned over the same period as the conflicts.
 - Pairs share communities, so observations are not independent. We use cluster bootstraps where we can; elsewhere, intervals are too narrow.

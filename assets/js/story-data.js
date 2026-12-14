@@ -1194,7 +1194,7 @@ window.STORY_DATA = {
     "id": "random forest",
     "label": "Random forest: detailed history + text",
     "val": [
-     0.252,
+     0.2521,
      0.1707,
      0.38
     ]
@@ -1450,5 +1450,512 @@ window.STORY_DATA = {
     "sd": 0.0047
    }
   ]
+ },
+ "baseline": {
+  "median": {
+   "body": [
+    0.1572,
+    0.0211
+   ],
+   "title": [
+    0.0599,
+    0.0185
+   ]
+  },
+  "rows": [
+   {
+    "id": "n_words",
+    "label": "Post length (words)",
+    "body": [
+     0.4127,
+     0.0333
+    ],
+    "title": [
+     0.2361,
+     0.0384
+    ]
+   },
+   {
+    "id": "frac_special",
+    "label": "Special characters",
+    "body": [
+     0.3797,
+     0.0309
+    ],
+    "title": [
+     0.0977,
+     0.0423
+    ]
+   },
+   {
+    "id": "liwc_ppron",
+    "label": "Personal pronouns",
+    "body": [
+     0.379,
+     0.03
+    ],
+    "title": [
+     0.0935,
+     0.0173
+    ]
+   },
+   {
+    "id": "liwc_pronoun",
+    "label": "All pronouns",
+    "body": [
+     0.3596,
+     0.0229
+    ],
+    "title": [
+     0.0897,
+     0.02
+    ]
+   },
+   {
+    "id": "liwc_i",
+    "label": "First person (I, me)",
+    "body": [
+     0.3504,
+     0.0329
+    ],
+    "title": [
+     0.1177,
+     0.0203
+    ]
+   },
+   {
+    "id": "avg_word_len",
+    "label": "Word length",
+    "body": [
+     0.3455,
+     0.0287
+    ],
+    "title": [
+     0.094,
+     0.0203
+    ]
+   },
+   {
+    "id": "frac_stopwords",
+    "label": "Stopwords",
+    "body": [
+     0.3401,
+     0.024
+    ],
+    "title": [
+     0.1288,
+     0.0255
+    ]
+   },
+   {
+    "id": "liwc_relig",
+    "label": "Religion words",
+    "body": [
+     0.3329,
+     0.02
+    ],
+    "title": null
+   },
+   {
+    "id": "liwc_body",
+    "label": "Body words",
+    "body": [
+     0.3219,
+     0.0341
+    ],
+    "title": [
+     0.0903,
+     0.0498
+    ]
+   },
+   {
+    "id": "liwc_cogmech",
+    "label": "Thinking words",
+    "body": [
+     0.301,
+     0.0238
+    ],
+    "title": [
+     0.0562,
+     0.0149
+    ]
+   }
+  ]
+ },
+ "dimensions": {
+  "body": {
+   "posts": 9976,
+   "sources": 125,
+   "features": 77,
+   "stable": 8,
+   "stable_share": 0.43,
+   "above_null": 18,
+   "components": [
+    {
+     "pc": "PC1",
+     "name": "Written prose vs bare links",
+     "note": "A format axis rather than a style: posts made of sentences against posts reduced to a link.",
+     "variance": 0.205,
+     "loadings": [
+      [
+       "frac_stopwords",
+       0.93
+      ],
+      [
+       "frac_special",
+       -0.88
+      ],
+      [
+       "avg_word_len",
+       -0.84
+      ],
+      [
+       "liwc_verbs",
+       0.82
+      ],
+      [
+       "liwc_cogmech",
+       0.81
+      ],
+      [
+       "liwc_body",
+       -0.78
+      ]
+     ]
+    },
+    {
+     "pc": "PC2",
+     "name": "Verbal aggression and profanity",
+     "note": "Abusive rants at one end, calm link-sharing or analytical commentary at the other.",
+     "variance": 0.051,
+     "loadings": [
+      [
+       "liwc_anger",
+       0.73
+      ],
+      [
+       "liwc_negemo",
+       0.73
+      ],
+      [
+       "liwc_swear",
+       0.7
+      ],
+      [
+       "liwc_sexual",
+       0.58
+      ],
+      [
+       "vader_neg",
+       0.56
+      ],
+      [
+       "liwc_affect",
+       0.53
+      ]
+     ]
+    },
+    {
+     "pc": "PC3",
+     "name": "Long run-on sentences",
+     "note": "Long, barely punctuated rants against short, choppy sentences.",
+     "variance": 0.04,
+     "loadings": [
+      [
+       "avg_chars_per_sentence",
+       0.68
+      ],
+      [
+       "avg_words_per_sentence",
+       0.66
+      ],
+      [
+       "readability_ari",
+       0.5
+      ],
+      [
+       "vader_compound",
+       -0.42
+      ],
+      [
+       "vader_neg",
+       0.39
+      ],
+      [
+       "liwc_negemo",
+       0.37
+      ]
+     ]
+    },
+    {
+     "pc": "PC4",
+     "name": "Positive tone",
+     "note": "Read from the loadings only; the posts at both ends still have to be read.",
+     "variance": 0.032,
+     "loadings": [
+      [
+       "liwc_posemo",
+       0.62
+      ],
+      [
+       "vader_pos",
+       0.56
+      ],
+      [
+       "liwc_affect",
+       0.46
+      ],
+      [
+       "vader_compound",
+       0.38
+      ],
+      [
+       "liwc_shehe",
+       -0.32
+      ],
+      [
+       "liwc_ppron",
+       -0.3
+      ]
+     ]
+    }
+   ]
+  },
+  "title": {
+   "posts": 47165,
+   "sources": 323,
+   "features": 68,
+   "stable": 11,
+   "stable_share": 0.47,
+   "above_null": 25,
+   "components": [
+    {
+     "pc": "PC1",
+     "name": "Long descriptive titles vs short exclamations",
+     "note": "At the low end: one- to three-word profane exclamations (anger and negative emotion load at −0.56 and −0.60).",
+     "variance": null,
+     "loadings": [
+      [
+       "n_unique_stopwords",
+       0.91
+      ],
+      [
+       "n_words",
+       0.85
+      ],
+      [
+       "liwc_funct",
+       0.81
+      ],
+      [
+       "frac_stopwords",
+       0.79
+      ],
+      [
+       "n_long_sentences",
+       0.67
+      ],
+      [
+       "frac_whitespace",
+       0.66
+      ]
+     ]
+    },
+    {
+     "pc": "PC2",
+     "name": "Stretched meme-words vs short verb-based profanity",
+     "note": "Long, stretched words at one end; short insults built on a verb and a pronoun at the other.",
+     "variance": null,
+     "loadings": [
+      [
+       "readability_ari",
+       0.71
+      ],
+      [
+       "avg_word_len",
+       0.62
+      ],
+      [
+       "frac_alpha",
+       0.58
+      ],
+      [
+       "n_long_words",
+       0.53
+      ],
+      [
+       "liwc_verbs",
+       -0.53
+      ],
+      [
+       "avg_chars_per_sentence",
+       0.5
+      ]
+     ]
+    },
+    {
+     "pc": "PC3",
+     "name": "Concrete vs explanatory phrasing",
+     "note": "Words about space and relations against words about thinking and causes.",
+     "variance": null,
+     "loadings": [
+      [
+       "liwc_relativ",
+       0.59
+      ],
+      [
+       "liwc_space",
+       0.54
+      ],
+      [
+       "liwc_cogmech",
+       -0.51
+      ],
+      [
+       "liwc_prep",
+       0.49
+      ],
+      [
+       "avg_word_len",
+       -0.45
+      ],
+      [
+       "frac_alpha",
+       -0.39
+      ]
+     ]
+    },
+    {
+     "pc": "PC4",
+     "name": "Positive or ironic tone",
+     "note": "Read from the loadings only; the posts at both ends still have to be read.",
+     "variance": null,
+     "loadings": [
+      [
+       "vader_pos",
+       0.86
+      ],
+      [
+       "vader_compound",
+       0.77
+      ],
+      [
+       "liwc_posemo",
+       0.77
+      ],
+      [
+       "liwc_affect",
+       0.42
+      ],
+      [
+       "vader_neg",
+       -0.42
+      ],
+      [
+       "liwc_achiev",
+       0.26
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "feature_labels": {
+  "frac_stopwords": "Stopwords",
+  "frac_special": "Special characters",
+  "avg_word_len": "Word length",
+  "liwc_verbs": "Verbs",
+  "liwc_cogmech": "Thinking words",
+  "liwc_body": "Body words",
+  "liwc_anger": "Anger",
+  "liwc_negemo": "Negative emotion",
+  "liwc_swear": "Swear words",
+  "liwc_sexual": "Sexual words",
+  "vader_neg": "Negative sentiment (VADER)",
+  "liwc_affect": "Emotion words",
+  "avg_chars_per_sentence": "Characters per sentence",
+  "avg_words_per_sentence": "Words per sentence",
+  "readability_ari": "Readability index",
+  "vader_compound": "Overall sentiment (VADER)",
+  "liwc_posemo": "Positive emotion",
+  "vader_pos": "Positive sentiment (VADER)",
+  "liwc_shehe": "She / he",
+  "liwc_ppron": "Personal pronouns",
+  "n_unique_stopwords": "Distinct stopwords",
+  "n_words": "Words",
+  "liwc_funct": "Function words",
+  "n_long_sentences": "Long sentences",
+  "frac_whitespace": "Whitespace",
+  "frac_alpha": "Letters",
+  "n_long_words": "Long words",
+  "liwc_relativ": "Relativity words",
+  "liwc_space": "Space words",
+  "liwc_prep": "Prepositions",
+  "liwc_achiev": "Achievement words"
+ },
+ "silhouette": {
+  "k": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "body": {
+   "observed": [
+    0.306,
+    0.1633,
+    0.1678,
+    0.1457,
+    0.1293,
+    0.1301,
+    0.1305,
+    0.1252,
+    0.1164
+   ],
+   "reference": [
+    0.24,
+    0.1581,
+    0.1383,
+    0.1129,
+    0.1073,
+    0.1049,
+    0.1023,
+    0.0956,
+    0.0952
+   ],
+   "ari": 0.9833,
+   "split": 0.2706
+  },
+  "title": {
+   "observed": [
+    0.1878,
+    0.0917,
+    0.0907,
+    0.0797,
+    0.0815,
+    0.0817,
+    0.078,
+    0.0756,
+    0.0773
+   ],
+   "reference": [
+    0.1423,
+    0.0997,
+    0.0878,
+    0.0817,
+    0.0737,
+    0.0702,
+    0.0678,
+    0.0642,
+    0.0646
+   ],
+   "ari": 0.9925,
+   "split": 0.3031
+  }
  }
 };

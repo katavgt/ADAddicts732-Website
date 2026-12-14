@@ -472,3 +472,10 @@ a:hover { text-decoration-thickness: 2px; }
   .viz-ratio-value { font-size: 2.4rem; }
 }
 .viz-caption { font-size: 0.9rem !important; line-height: 1.45; color: var(--muted); margin: 0.9rem 0 0 !important; max-width: var(--column); }
+
+/* RQ4 dimension explorer */
+.viz-bar-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+.viz-dim-head { margin: 0 0 0.5rem; min-height: 4.2rem; }
+.viz-dim-name { font-size: 1.15rem !important; font-weight: 700; line-height: 1.3; margin: 0 0 0.2rem !important; }
+.viz-dim-note { font-size: 0.95rem !important; line-height: 1.45; color: var(--muted); margin: 0 !important; max-width: 46rem; }
+.viz-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.4rem; vertical-align: -1px; }

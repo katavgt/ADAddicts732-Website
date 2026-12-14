@@ -810,6 +810,161 @@
       ["Feature", "Mean drop", "SD"], I.rows.map(function (r) { return [r.label, r.mean.toFixed(4), r.sd.toFixed(4)]; }));
   };
 
+
+  // =====================================================================
+  // RQ4. Community baselines: share of variance explained by the source
+  // =====================================================================
+  charts.baseline = function (root) {
+    var B = D.baseline, loc = "body";
+    var bar = html("div", { "class": "viz-bar" }, root);
+    controls(bar, "Links in", [{ id: "body", label: "Post bodies" }, { id: "title", label: "Titles" }], loc, function (id) { loc = id; draw(lastW); });
+    var box = html("div", { "class": "viz-plot" }, root), lastW = 0;
+    var cBefore = "#9aa7b4", cAfter = C.model;
+    function draw(W) {
+      lastW = W; box.textContent = "";
+      var rows = B.rows.filter(function (r) { return r[loc]; });
+      rows = [{ id: "median", label: "Median over all features", median: true, body: B.median.body, title: B.median.title }].concat(rows);
+      var narrow = W < 560, rowH = 34, m = { l: narrow ? 128 : 200, r: 24, t: 10, b: 46 };
+      var H = m.t + rowH * rows.length + m.b, iw = W - m.l - m.r, xmax = 0.45;
+      var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img",
+        "aria-label": "Share of the variance of each feature explained by the source community, before and after subtracting each community's usual writing" }, box);
+      function X(v) { return m.l + iw * v / xmax; }
+      [0, 0.1, 0.2, 0.3, 0.4].forEach(function (v) {
+        svg("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: v === 0 ? C.rule : C.grid }, s);
+        text(s, X(v), H - m.b + 18, pct(v, 0), { "text-anchor": "middle", "class": "viz-tick" });
+      });
+      text(s, m.l + iw / 2, H - 6, narrow ? "Variance explained by the community" : "Share of the variance explained by the source community (η²)", { "text-anchor": "middle", "class": "viz-axis-title" });
+      rows.forEach(function (r, i) {
+        var y = m.t + rowH * (i + 0.5), v = r[loc];
+        if (r.median) svg("line", { x1: m.l - (narrow ? 120 : 190), x2: W - m.r, y1: y + rowH / 2, y2: y + rowH / 2, stroke: C.rule }, s);
+        text(s, m.l - 12, y + 4, r.label, { "text-anchor": "end", "class": "viz-label", "font-weight": r.median ? 600 : 400 });
+        svg("line", { x1: X(v[1]), x2: X(v[0]), y1: y, y2: y, stroke: "#c5ced7", "stroke-width": 3, "stroke-linecap": "round" }, s);
+        svg("circle", { cx: X(v[0]), cy: y, r: 5.5, fill: cBefore, stroke: "#fff", "stroke-width": 2 }, s);
+        svg("circle", { cx: X(v[1]), cy: y, r: 5.5, fill: cAfter, stroke: "#fff", "stroke-width": 2 }, s);
+        var hit = svg("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent", "class": "viz-hit" }, s);
+        bindTip(hit, function () { return { title: r.label + (loc === "body" ? " (post bodies)" : " (titles)"), lines: [
+          { value: pct(v[0]), label: "raw feature", color: cBefore },
+          { value: pct(v[1]), label: "after subtracting the community's usual writing", color: cAfter }] }; });
+      });
+    }
+    var leg = html("div", { "class": "viz-legend viz-legend-under" }, root);
+    [["Raw feature", cBefore], ["After subtracting the community's usual writing", cAfter]].forEach(function (l) {
+      var it = html("span", {}, leg); html("i", { style: "background:" + l[1] }, it); it.appendChild(document.createTextNode(l[0]));
+    });
+    responsive(box, draw);
+    tableView(root, "Share of the variance of each feature, among negative posts, explained by their source community (η²), before and after subtracting the community's baseline. The ten features with the highest raw value in post bodies.",
+      ["Feature", "Bodies: raw", "Bodies: after", "Titles: raw", "Titles: after"],
+      [["Median over all features", pct(B.median.body[0]), pct(B.median.body[1]), pct(B.median.title[0]), pct(B.median.title[1])]].concat(
+        B.rows.map(function (r) { return [r.label, pct(r.body[0]), pct(r.body[1]), r.title ? pct(r.title[0]) : "dropped", r.title ? pct(r.title[1]) : "dropped"]; })));
+  };
+
+  // =====================================================================
+  // RQ4. Stylistic dimensions (PCA loadings explorer)
+  // =====================================================================
+  charts.dimensions = function (root) {
+    var Dm = D.dimensions, L = D.feature_labels, loc = "body", pc = 0;
+    var bar = html("div", { "class": "viz-bar viz-bar-stack" }, root);
+    controls(bar, "Links in", [{ id: "body", label: "Post bodies" }, { id: "title", label: "Titles" }], loc,
+      function (id) { loc = id; pc = 0; syncPc(); draw(lastW); });
+    var pcCtrl = controls(bar, "Dimension", [0, 1, 2, 3].map(function (i) { return { id: i, label: "Dimension " + (i + 1) }; }), 0,
+      function (id) { pc = id; draw(lastW); });
+    function syncPc() { pcCtrl.querySelectorAll("button").forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === pc)); }); }
+    var head = html("div", { "class": "viz-dim-head" }, root);
+    var hName = html("p", { "class": "viz-dim-name" }, head), hNote = html("p", { "class": "viz-dim-note" }, head);
+    var box = html("div", { "class": "viz-plot" }, root), lastW = 0;
+    var cPos = C.outcome.renewed_exchange, cNeg = C.outcome.repeated_attack;
+    function draw(W) {
+      lastW = W; box.textContent = "";
+      var comp = Dm[loc].components[pc];
+      hName.textContent = comp.name;
+      hNote.textContent = comp.note + (comp.variance ? " Explains about " + pct(comp.variance, 1) + " of the variation." : "");
+      var rows = comp.loadings, narrow = W < 560, rowH = narrow ? 40 : 34, m = { l: narrow ? 118 : 220, r: 50, t: 26, b: 44 };
+      var pad = 46;  // room for the value labels of negative bars, left of the axis
+      var H = m.t + rowH * rows.length + m.b, iw = W - m.l - m.r - pad;
+      var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img",
+        "aria-label": "Features most correlated with " + comp.name }, box);
+      function X(v) { return m.l + pad + iw * (v + 1) / 2; }
+      (narrow ? [-1, 0, 1] : [-1, -0.5, 0, 0.5, 1]).forEach(function (v) {
+        svg("line", { x1: X(v), x2: X(v), y1: m.t - 6, y2: H - m.b, stroke: v === 0 ? "#9aa7b4" : C.grid, "stroke-width": v === 0 ? 1.5 : 1 }, s);
+        text(s, X(v), H - m.b + 18, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1), { "text-anchor": "middle", "class": "viz-tick" });
+      });
+      text(s, X(0) - 8, m.t - 12, "← low end", { "text-anchor": "end", "class": "viz-tick" });
+      text(s, X(0) + 8, m.t - 12, "high end →", { "class": "viz-tick" });
+      text(s, m.l + pad + iw / 2, H - 6, "Correlation with the dimension (loading)", { "text-anchor": "middle", "class": "viz-axis-title" });
+      rows.forEach(function (r, i) {
+        var y = m.t + rowH * (i + 0.5), v = r[1], col = v >= 0 ? cPos : cNeg, x0 = X(0), x1 = X(v);
+        var lines = wrapLabel(L[r[0]] || r[0], narrow ? 15 : 40);
+        var t = text(s, m.l - 12, y + 4 - (lines.length - 1) * 8, "", { "text-anchor": "end", "class": "viz-label" });
+        lines.forEach(function (l, k) { var ts = svg("tspan", { x: m.l - 12, dy: k ? 16 : 0 }, t); ts.textContent = l; });
+        var w = Math.abs(x1 - x0);
+        var path = v >= 0 ? barPath(x0, y - 8, w, 16) : barPath(0, 0, w, 16);
+        var p = svg("path", { d: path, fill: col }, s);
+        if (v < 0) p.setAttribute("transform", "translate(" + x0 + "," + (y + 8) + ") rotate(180)");
+        text(s, v >= 0 ? x1 + 6 : x1 - 6, y + 4, (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2), { "text-anchor": v >= 0 ? "start" : "end", "class": "viz-value", "font-weight": 600 });
+        var hit = svg("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent", "class": "viz-hit" }, s);
+        bindTip(hit, function () { return { title: (L[r[0]] || r[0]) + " (" + r[0] + ")", lines: [
+          { value: (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2), label: "loading on " + comp.pc, color: col },
+          { value: v >= 0 ? "Higher" : "Lower", label: "in posts at the high end of the dimension" }] }; });
+      });
+    }
+    responsive(box, draw);
+    var rows = [];
+    ["body", "title"].forEach(function (l) {
+      Dm[l].components.forEach(function (c) {
+        rows.push([(l === "body" ? "Bodies " : "Titles ") + c.pc + ": " + c.name,
+          c.loadings.map(function (x) { return (L[x[0]] || x[0]) + " " + (x[1] >= 0 ? "+" : "−") + Math.abs(x[1]).toFixed(2); }).join(", ")]);
+      });
+    });
+    tableView(root, "First four stable dimensions in each location: the six features with the largest absolute loading. Names come from the team's reading of the loadings and of posts at both ends.",
+      ["Dimension", "Features with the largest loadings"], rows);
+  };
+
+  // =====================================================================
+  // RQ4. Clusters or a continuum? k-means silhouette vs a cloud without clusters
+  // =====================================================================
+  charts.silhouette = function (root) {
+    var Sd = D.silhouette, loc = "body";
+    var bar = html("div", { "class": "viz-bar" }, root);
+    controls(bar, "Links in", [{ id: "body", label: "Post bodies" }, { id: "title", label: "Titles" }], loc, function (id) { loc = id; draw(lastW); });
+    var box = html("div", { "class": "viz-plot" }, root), lastW = 0;
+    function draw(W) {
+      lastW = W; box.textContent = "";
+      var narrow = W < 560, H = 330, m = { l: 46, r: narrow ? 16 : 190, t: 12, b: 44 }, iw = W - m.l - m.r, ih = H - m.t - m.b, ymax = 0.6;
+      var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img",
+        "aria-label": "Mean silhouette of k-means for k from 2 to 10, observed and on a cloud without clusters" }, box);
+      var ks = Sd.k, d = Sd[loc];
+      function X(k) { return m.l + iw * (k - 2) / 8; }
+      function Y(v) { return m.t + ih * (1 - v / ymax); }
+      // Kaufman & Rousseeuw reading scale
+      [[0, 0.25, "#f4f6f8", "No substantial structure"], [0.25, 0.5, "#eaeef2", "Weak, possibly artificial"], [0.5, 0.6, "#dfe5eb", "Reasonable structure"]].forEach(function (b) {
+        svg("rect", { x: m.l, y: Y(b[1]), width: iw, height: Y(b[0]) - Y(b[1]), fill: b[2] }, s);
+        if (!narrow) text(s, m.l + iw + 10, (Y(b[0]) + Y(b[1])) / 2 + 4, b[3], { "class": "viz-tick" });
+      });
+      [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6].forEach(function (v) { text(s, m.l - 8, Y(v) + 4, v.toFixed(1), { "text-anchor": "end", "class": "viz-tick" }); });
+      ks.forEach(function (k) { text(s, X(k), H - m.b + 18, k, { "text-anchor": "middle", "class": "viz-tick" }); });
+      text(s, m.l + iw / 2, H - 6, "Number of clusters k", { "text-anchor": "middle", "class": "viz-axis-title" });
+      [["reference", "#9aa7b4"], ["observed", C.model]].forEach(function (sr) {
+        svg("polyline", { points: d[sr[0]].map(function (v, i) { return X(ks[i]) + "," + Y(v); }).join(" "), fill: "none", stroke: sr[1], "stroke-width": 2, "stroke-linejoin": "round" }, s);
+        d[sr[0]].forEach(function (v, i) { svg("circle", { cx: X(ks[i]), cy: Y(v), r: 4, fill: sr[1], stroke: "#fff", "stroke-width": 2 }, s); });
+      });
+      text(s, X(2) + 10, Y(d.observed[0]) - 8, "Hostile posts", { "class": "viz-label", fill: C.model, "font-weight": 600 });
+      text(s, X(5), Y(d.reference[3]) + 20, "Cloud without clusters", { "class": "viz-label", fill: C.muted });
+      ks.forEach(function (k, i) {
+        var hit = svg("rect", { x: X(k) - iw / 16, y: m.t, width: iw / 8, height: ih, fill: "transparent", "class": "viz-hit" }, s);
+        bindTip(hit, function () { return { title: "k = " + k + (loc === "body" ? ", post bodies" : ", titles"), lines: [
+          { value: d.observed[i].toFixed(3), label: "mean silhouette, hostile posts", color: C.model },
+          { value: d.reference[i].toFixed(3), label: "same k-means on a cloud without clusters", color: "#9aa7b4" }] }; });
+      });
+      if (narrow) {
+        var leg = html("p", { "class": "viz-caption" }, box, "Shading, from bottom to top: no substantial structure (below 0.25), weak and possibly artificial (0.25 to 0.5), reasonable (above 0.5).");
+      }
+    }
+    responsive(box, draw);
+    tableView(root, "Mean silhouette of k-means on the stable components, and of the same k-means on a Gaussian cloud with the same variance on each component (no clusters)",
+      ["k", "Bodies", "Bodies, no-cluster cloud", "Titles", "Titles, no-cluster cloud"],
+      Sd.k.map(function (k, i) { return [String(k), Sd.body.observed[i].toFixed(3), Sd.body.reference[i].toFixed(3), Sd.title.observed[i].toFixed(3), Sd.title.reference[i].toFixed(3)]; }));
+  };
+
   // ---------- mount ----------
   function mount() {
     document.querySelectorAll("[data-chart]").forEach(function (el) {
