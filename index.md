@@ -281,6 +281,16 @@ When pairs with a shared enemy do connect, their **first link is hostile in 19.9
   <p class="chapter-q">At the moment A posts a hostile link to B, can we tell whether B will answer with hostility within 30 days?</p>
 </header>
 
+<div class="prediction-quiz" hidden role="group" aria-labelledby="prediction-prompt">
+  <strong id="prediction-prompt">Which clue would you bet on?</strong>
+  <div class="prediction-choices">
+    <button type="button" data-clue="tone" aria-pressed="false"><b>The wording</b><span>How angry does A sound?</span></button>
+    <button type="button" data-clue="history" aria-pressed="false"><b>Their history</b><span>Has B linked to A before?</span></button>
+    <button type="button" data-clue="network" aria-pressed="false"><b>Their network</b><span>Do they share enemies?</span></button>
+  </div>
+  <div class="prediction-answer" role="status" aria-live="polite"></div>
+</div>
+
 ### A rare event
 
 We use the first hostile link of each directed pair, and only information available **at that moment**. The split is chronological, so the model never learns from the future:

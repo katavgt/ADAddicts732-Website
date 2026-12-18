@@ -119,3 +119,23 @@
   }, { passive: true });
   update();
 })();
+
+// RQ3 reader question
+(function () {
+  const quiz = document.querySelector(".prediction-quiz");
+  if (!quiz) return;
+  const answers = {
+    tone: "You’d think the nastiest digs would get the angriest comebacks, right? Turns out, how angry A sounded told us little about whether B would bite. Their history was a better clue.",
+    history: "You called it! If B had linked to A before, B was much more likely to fire back. Especially if B had been busy posting links lately.",
+    network: "A shared enemy? Juicy, but we’d bet on their history. Knowing who else they both picked fights with told us little extra about whether B would fire back."
+  };
+  const buttons = quiz.querySelectorAll("button[data-clue]");
+  const result = quiz.querySelector(".prediction-answer");
+  buttons.forEach(button => {
+    button.addEventListener("click", () => {
+      buttons.forEach(choice => choice.setAttribute("aria-pressed", String(choice === button)));
+      result.textContent = answers[button.dataset.clue];
+    });
+  });
+  quiz.hidden = false;
+})();
