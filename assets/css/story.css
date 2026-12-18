@@ -13,8 +13,8 @@
   --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --text: "Source Serif 4", Georgia, "Times New Roman", serif;
 
-  --column: 40rem;
-  --wide: 58rem;
+  --column: 46rem;          /* about 80 characters of body text */
+  --wide: 68rem;            /* large charts and figures break out of the text column */
   --nav-height: 3.25rem;
 }
 
@@ -78,7 +78,7 @@ a:hover { text-decoration-thickness: 2px; }
   font-size: clamp(1.15rem, 2vw, 1.45rem);
   line-height: 1.4;
   color: var(--muted);
-  max-width: 30rem;
+  max-width: 36rem;
   margin: 0 0 2.25rem;
 }
 .hero-sub, .hero h1 { text-shadow: 0 0 18px var(--mist), 0 0 6px var(--mist); }
@@ -510,3 +510,10 @@ a:hover { text-decoration-thickness: 2px; }
 .prediction-choices button[aria-pressed="true"] { color: white; background: var(--link); }
 .prediction-choices button[aria-pressed="true"] span { color: inherit; }
 .prediction-answer:not(:empty) { margin-top: 1rem; font: 1.05rem/1.45 var(--text); }
+
+/* Figure built from two side-by-side panels (RQ4 density map) */
+.story figure.panels { max-width: var(--wide); }
+.story figure.panels img { width: 100%; max-width: 62rem; }
+
+/* Small bar charts stay aligned with the text column; the large ones use the wide width */
+.viz.compact { max-width: var(--column); }

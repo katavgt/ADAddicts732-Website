@@ -859,6 +859,57 @@
   };
 
   // =====================================================================
+  // RQ4. How hostile posts differ from their community's usual posts
+  // =====================================================================
+  charts.shift = function (root) {
+    var Sh = D.shift, loc = "title";
+    var bar = html("div", { "class": "viz-bar" }, root);
+    controls(bar, "Links in", [{ id: "title", label: "Titles" }, { id: "body", label: "Post bodies" }], loc, function (id) { loc = id; draw(lastW); });
+    var box = html("div", { "class": "viz-plot" }, root), lastW = 0;
+    var cUp = C.hostile, cDown = C.model;
+    // One scale for both locations, so the gap between titles and bodies stays visible.
+    var lo = -1.4, hi = 2.2;
+    function draw(W) {
+      lastW = W; box.textContent = "";
+      var narrow = W < 560, show = Sh[loc];
+      var rowH = narrow ? 38 : 28, m = { l: narrow ? 134 : 210, r: 14, t: 26, b: 46 };
+      var H = m.t + rowH * show.length + m.b, iw = W - m.l - m.r;
+      var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img",
+        "aria-label": "Mean difference between hostile posts and the usual posts of the same community, by feature" }, box);
+      function X(v) { return m.l + iw * (v - lo) / (hi - lo); }
+      (narrow ? [-1, 0, 1, 2] : [-1, -0.5, 0, 0.5, 1, 1.5, 2]).forEach(function (v) {
+        svg("line", { x1: X(v), x2: X(v), y1: m.t - 6, y2: H - m.b, stroke: v === 0 ? "#9aa7b4" : C.grid, "stroke-width": v === 0 ? 1.5 : 1 }, s);
+        text(s, X(v), H - m.b + 18, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), { "text-anchor": "middle", "class": "viz-tick" });
+      });
+      text(s, X(0) - 8, m.t - 12, "← less", { "text-anchor": "end", "class": "viz-tick" });
+      text(s, X(0) + 8, m.t - 12, "more in hostile posts →", { "class": "viz-tick" });
+      text(s, m.l + iw / 2, H - 6, narrow ? "Difference (standard deviations)" : "Difference from the community's usual posts (in standard deviations)", { "text-anchor": "middle", "class": "viz-axis-title" });
+      show.forEach(function (r, i) {
+        var y = m.t + rowH * (i + 0.5), col = r.shift >= 0 ? cUp : cDown, x0 = X(0), x1 = X(r.shift), w = Math.abs(x1 - x0);
+        var lines = wrapLabel(r.label, narrow ? 18 : 40);
+        var t = text(s, m.l - 10, y + 4 - (lines.length - 1) * 8, "", { "text-anchor": "end", "class": "viz-label" });
+        lines.forEach(function (l, k) { var ts = svg("tspan", { x: m.l - 10, dy: k ? 16 : 0 }, t); ts.textContent = l; });
+        var p = svg("path", { d: r.shift >= 0 ? barPath(x0, y - 7, w, 14) : barPath(0, 0, w, 14), fill: col, "fill-opacity": 0.85 }, s);
+        if (r.shift < 0) p.setAttribute("transform", "translate(" + x0 + "," + (y + 7) + ") rotate(180)");
+        svg("line", { x1: X(r.lo), x2: X(r.hi), y1: y, y2: y, stroke: C.ink, "stroke-width": 1.5 }, s);
+        [r.lo, r.hi].forEach(function (v) { svg("line", { x1: X(v), x2: X(v), y1: y - 4, y2: y + 4, stroke: C.ink, "stroke-width": 1.5 }, s); });
+        var hit = svg("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent", "class": "viz-hit" }, s);
+        bindTip(hit, function () { return { title: r.label + (loc === "body" ? " (post bodies)" : " (titles)"), lines: [
+          { value: (r.shift >= 0 ? "+" : "−") + Math.abs(r.shift).toFixed(2) + " SD", label: r.shift >= 0 ? "more than in the community's usual posts" : "less than in the community's usual posts", color: col },
+          { value: (r.lo >= 0 ? "+" : "−") + Math.abs(r.lo).toFixed(2) + " to " + (r.hi >= 0 ? "+" : "−") + Math.abs(r.hi).toFixed(2), label: "95% interval (bootstrap over communities)" }] }; });
+      });
+    }
+    responsive(box, draw);
+    function f(v) { return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2); }
+    var rows = [];
+    ["title", "body"].forEach(function (l) {
+      Sh[l].forEach(function (r) { rows.push([l === "body" ? "Bodies" : "Titles", r.label, f(r.shift), f(r.lo) + " to " + f(r.hi)]); });
+    });
+    tableView(root, "Mean difference between hostile posts and the usual (non-hostile) posts of the same community, in within-community standard deviations, for the 15 features that differ most in each location. 95% intervals from a bootstrap over communities.",
+      ["Links in", "Feature", "Difference", "95% interval"], rows);
+  };
+
+  // =====================================================================
   // RQ4. Stylistic dimensions (PCA loadings explorer)
   // =====================================================================
   charts.dimensions = function (root) {
