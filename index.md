@@ -77,10 +77,12 @@ Most subreddits have one or two links; a few have thousands. Hostility is just a
 
 ### What does a hostile post look like?
 
-<figure class="narrow">
-  <img src="{{ site.baseurl }}/assets/img/text_smd.png" alt="Standardized mean differences of text features between negative and non-negative posts" loading="lazy">
-  <figcaption>Figure 3. Text features with the largest standardized mean differences between negative and non-negative posts.</figcaption>
-</figure>
+<div class="viz compact">
+  <p class="viz-title">Negative posts differ most in tone</p>
+  <p class="viz-sub">Difference between negative and non-negative posts, in pooled standard deviations, for the 15 features that differ most. Hover a row for the variable name.</p>
+  <div data-chart="smd"></div>
+  <p class="viz-caption">Figure 3. Standardized mean differences between negative and non-negative posts, over all 858,488 links. Values above 0.1 in absolute value are usually considered non-negligible.</p>
+</div>
 
 Negative posts contain more negative emotion, anger and swear words, and have a lower overall sentiment; their length barely differs. The label measures hostility *towards the target*, so polite criticism and irony still count as negative.
 
@@ -99,7 +101,7 @@ We also use the [SNAP subreddit embeddings](https://snap.stanford.edu/data/web-R
 
 $$\mathrm{sim}(A,B)=\frac{\mathbf v_A^\top\mathbf v_B}{\lVert\mathbf v_A\rVert\,\lVert\mathbf v_B\rVert}$$
 
-A value close to 1 means the same users post in both, not that they share opinions. Only 47% of subreddits have a vector, but the missing ones are tiny: both endpoints are covered for 90% of links and 89% of the trajectories of chapter 1, with a bias towards large, active communities.
+A value close to 1 means the same users post in both, not that they share opinions. Only 46.5% of subreddits have a vector, but the missing ones are tiny: both endpoints are covered for 90% of links and 89% of the trajectories of chapter 1, with a bias towards large, active communities.
 
 <header class="chapter" id="attack">
   <span class="chapter-num">1</span>
@@ -125,7 +127,7 @@ In 69% of cases, nothing more happens between the two communities, and fewer tha
 Pairs with a long history also involve busier communities, which link more of everything. So we split the pairs by how active B is.
 
 <div class="viz">
-  <p class="viz-title">The history gradient is the same for quiet and busy targets</p>
+  <p class="viz-title">The history gradient holds for quiet and busy targets alike</p>
   <p class="viz-sub">Share of first attacks followed by a hostile reply, or by any further link, within 90 days. Each line is a third of the pairs, by B's activity.</p>
   <div data-chart="activity"></div>
   <p class="viz-caption">Figure 5. Outcome by number of prior links between A and B, within terciles of B's activity.</p>
@@ -138,7 +140,7 @@ Whatever B's activity, any further link rises from about 17% without history to 
 
 ### Does hostility call for hostility?
 
-For every link A → B, we check whether B posts a negative link back. Within 30 days, this happens after **1.71%** of negative links and **0.98%** of non-negative ones. Comparing links with a similar history and target activity, the difference is **+0.84 percentage points** (95% CI 0.64–1.04): a negative link nearly **doubles** the chance of a negative link in return.
+For every link A → B, we check whether B posts a negative link back. Within 30 days, this happens after **1.71%** of negative links and **0.98%** of non-negative ones. Comparing links with a similar history and target activity, the difference is **+0.84 percentage points** (95% CI 0.64–1.04): a negative link raises the chance of a negative link in return by **about three quarters**.
 
 <figure class="narrow">
   <img src="{{ site.baseurl }}/assets/img/rq1_km.png" alt="Kaplan-Meier curves of the share of links answered by a negative link, after negative and non-negative links, over 180 days" loading="lazy">
@@ -168,11 +170,11 @@ Hostile replies come early: half of the 180-day gap is already there after 30 da
   <p class="viz-caption">Figure 8. Median and middle half (25th to 75th percentile) of the audience similarity between A and B, by outcome, with random pairs as a reference.</p>
 </div>
 
-Pairs where B retaliates share the most users (median similarity 0.62, against 0.52 for random pairs and 0.38 for silence). Sharing an audience does not make communities friendlier; it makes them more likely to notice each other, and to answer back.
+Pairs where B retaliates share the most users (median similarity 0.62, against 0.52 for random pairs and 0.38 for silence). Sharing an audience does not go with friendlier exchanges: the communities that share the most users are the ones that answer back.
 
 ### Is the reply angrier than the attack?
 
-For the 606 retaliations, the reply is slightly more negative overall than the attack (VADER compound −0.33 against −0.27, p = 0.05), but **not angrier**: anger, swear words and pronouns do not change (all p > 0.18). Retaliation is a matter of *whether* a community answers, not of an escalation in tone.
+For the 606 retaliations, the reply is barely more negative overall than the attack (VADER compound −0.33 against −0.27, p = 0.05, not significant once the seven tests are accounted for), and **not angrier**: anger, swear words and pronouns do not change (all p > 0.18). Retaliation is a matter of *whether* a community answers, not of an escalation in tone.
 
 <div class="method">
 <details>
@@ -187,7 +189,7 @@ For the 606 retaliations, the reply is slightly more negative overall than the a
 <p><strong>Multinomial logit.</strong> For each first negative link, silence being the reference outcome:</p>
 \[\log\frac{P(Y=k\mid x)}{P(Y=\text{silence}\mid x)} = \alpha_k + \beta_k^\top x\]
 <p>for \(k\) in renewed exchange, repeated attack and retaliation. Trajectories where B posts no link at all are excluded. We report average marginal effects: the change in each outcome's probability for a one-unit increase of a covariate, averaged over all pairs. Adding audience similarity changes little.</p>
-<p><strong>Robustness.</strong> Silence stays the most common outcome whether we wait 30 days (63%) or 180 days (54%). The doubling of negative replies holds at 7, 30 and 90 days, for links in titles and in bodies, and with audience similarity as a covariate.</p>
+<p><strong>Robustness.</strong> Silence stays the most common outcome whether we wait 30 days (63%) or 180 days (54%). The increase in negative replies holds at 7, 30 and 90 days (×1.87 at 7 days, ×1.63 at 90 days), for links in titles and in bodies, and with audience similarity as a covariate.</p>
 </details>
 </div>
 
@@ -204,8 +206,9 @@ For the 606 retaliations, the reply is slightly more negative overall than the a
 We take a snapshot of the network on **1 January 2016**, keep pairs of communities A and B that have **never linked to each other**, and watch the next 90 days:
 
 ```text
-Before 2016                          Next 90 days
-A ──(−)──> C <──(−)── B              does a first A → B or B → A link appear?
+Before 2016    A ──(−)──> C <──(−)── B
+               (no link between A and B)
+Next 90 days   first A → B or B → A link?
 ```
 
 We compare three groups:
@@ -234,7 +237,7 @@ Pairs with a common enemy connect slightly more often than the reference. But pa
   <p class="viz-title">Compare like with like, and the shared enemy stops mattering</p>
   <p class="viz-sub">Share of previously unlinked pairs that connect within 90 days. Step through the comparisons.</p>
   <div data-chart="rq2"></div>
-  <p class="viz-caption">Figure 9. Shared-negative pairs against the reference group, raw and after reweighting the reference to the same mix of activity and number of shared targets. The hatched band is the range of the shuffled-sign null model.</p>
+  <p class="viz-caption">Figure 9. Shared-negative pairs against the reference group, raw and after reweighting the reference to the same mix of activity and number of shared targets. The hatched band holds the central 95% of the shuffled-sign null model.</p>
 </div>
 
 Once pairs are equally active **and** share the same number of targets, the ratio falls to **0.94**: a common enemy brings no extra chance of connecting. It holds at three snapshot dates (ratios 0.92 to 0.95). A shuffled-sign null model never reaches the observed 1.02%, so real hostility does single out special pairs: mostly meta communities that link to the same places in general.
@@ -246,7 +249,7 @@ Once pairs are equally active **and** share the same number of targets, the rati
 <p>We split pairs into strata \(s\) of activity (and, in a second step, of number of shared targets), then reweight the reference group so it has the same mix of strata as the shared-negative group:</p>
 \[r^{\text{std}}_{\text{ref}} = \sum_s \pi_s \, r_{\text{ref},s}, \qquad \pi_s = \frac{n_{\text{neg},s}}{\sum_{s'} n_{\text{neg},s'}}, \qquad \text{ratio} = \frac{r_{\text{neg}}}{r^{\text{std}}_{\text{ref}}}\]
 <p>where \(n_{\text{neg},s}\) is the number of shared-negative pairs in stratum \(s\) and \(r_{\text{ref},s}\) the connection rate of reference pairs in that stratum. The snapshots are mid-2015, January 2016 and mid-2016.</p>
-<p><strong>Null model.</strong> 50 times, we shuffle which of each community's outgoing edges are negative, keeping its targets and its number of negative edges fixed, and recompute the shared-negative rate. The shuffles give 0.72% to 0.81%, never the observed 1.02%.</p>
+<p><strong>Null model.</strong> 50 times, we shuffle which of each community's outgoing edges are negative, keeping its targets and its number of negative edges fixed, and recompute the shared-negative rate. 95% of the shuffles fall between 0.72% and 0.81%; none reaches the observed 1.02%.</p>
 </details>
 </div>
 
@@ -270,7 +273,7 @@ From 0.78% with one shared enemy to 4.56% with six or more. But a larger overall
   <p class="viz-caption">Figure 11. Sign of the first link between previously unlinked pairs, compared with all links in the data.</p>
 </div>
 
-When pairs with a shared enemy do connect, their **first link is hostile in 19.9% of cases**, against 8.8% in the reference group and 9.6% across all links. The pairs that connect most, such as `drama`, `circlebroke2`, `shitpost` and `bestof`, often meet by attacking each other.
+When pairs with a shared enemy do connect, their **first link is hostile in 19.9% of cases**, against 8.8% in the reference group and 9.6% across all links. Among the pairs that connect, those sharing the most enemies (`drama`, `circlebroke2`, `shitpost`, `bestof`…) often meet by attacking each other: 6 of the top 10 first links are negative.
 
 > Sharing an enemy is a marker of overlap, not a recipe for alliance. When "allies" finally meet, they are twice as likely as usual to start with hostility.
 
@@ -333,7 +336,7 @@ We also try a random forest. Validation results choose the models; two logistic 
 - **Does the wording help?** Text alone scores 0.023, against 0.013 for a constant score. Added to detailed history, it looked promising on validation (+0.037, 95% CI −0.011 to +0.076), but the gain vanished on test (−0.002, 95% CI −0.037 to +0.039).
 - **What about the network?** It lowers validation AP from 0.242 to 0.204.
 - **Would a random forest do better?** No: logistic regression scored higher on validation (0.279 vs 0.252), though the gap is uncertain.
-- **Angrier posts didn’t stand out.** Attacks that get a hostile reply are longer and use more *we* and *they*, but contain slightly *less* anger and swearing.
+- **Angrier posts didn’t stand out.** Attacks that get a hostile reply are longer and use more *we* and *they*, but contain slightly *less* negative emotion; anger and swearing barely differ.
 
 <div class="viz compact">
   <p class="viz-title">The gain from text seen on validation vanished on the test period</p>
@@ -390,7 +393,7 @@ In chapter 3, the wording of an attack added little once we knew the communities
 
 ### The material
 
-We work with one row per hostile post, and analyse bodies and titles separately: a body is a whole post (median 712 characters, 6 sentences), a title a single line (95 characters).
+We work with one row per hostile post, and analyse bodies and titles separately: a body is a whole post (median 712 non-space characters, 6 sentences), a title a single line (95 non-space characters).
 
 | | Body links | Title links |
 |---|---:|---:|
@@ -440,8 +443,11 @@ A principal component analysis finds the directions along which hostile posts va
 In bodies, the largest dimension is about **format** (written sentences against a bare link), not about tone. The clearest tonal one is the second: **verbal aggression**, from abusive rants to calm link-sharing. In titles, length and profanity move together: the first dimension runs from **one- to three-word profane exclamations** to long descriptive titles. Body and title dimensions only partly match (cosine similarity at most 0.41 to 0.67): the same themes recur, combined differently in a single line.
 
 <figure class="panels">
-  <img src="{{ site.baseurl }}/assets/img/rq4_density.png" alt="Density of hostile posts on the first two dimensions, for post bodies and titles: one connected cloud in each case" loading="lazy">
-  <figcaption>Figure 20. Number of hostile posts in each cell of the plane of the first two dimensions (log scale, darker means more posts; 98% of posts shown). Left: bodies, where link-only posts form a shoulder attached to the main cloud. Right: titles.</figcaption>
+  <div class="panel-pair">
+    <div><p class="panel-label">Post bodies</p><img src="{{ site.baseurl }}/assets/img/rq4_density_body.png" alt="Density of hostile post bodies on the first two dimensions: one connected cloud, with link-only posts as a shoulder on the left" loading="lazy"></div>
+    <div><p class="panel-label">Titles</p><img src="{{ site.baseurl }}/assets/img/rq4_density_title.png" alt="Density of hostile titles on the first two dimensions: one connected cloud" loading="lazy"></div>
+  </div>
+  <figcaption>Figure 20. Number of hostile posts in each cell of the plane of the first two dimensions (log scale, darker means more posts; 98% of posts shown). In bodies, link-only posts form a shoulder attached to the main cloud, not a separate group.</figcaption>
 </figure>
 
 Seen on the first two dimensions, hostile posts form **one connected cloud**, with no empty space separating groups.
@@ -459,7 +465,7 @@ A clustering algorithm always returns groups, even when there are none. So we co
 
 The best split is always k = 2, with a silhouette of 0.31 in bodies and 0.19 in titles: weak at best, and only slightly above the cloud without clusters (0.24 and 0.14). It simply cuts the cloud along the first dimension; in bodies, link-only posts (27%) from written ones (73%). From k = 3, the silhouette drops to 0.12–0.17 in bodies and 0.08–0.09 in titles.
 
-The conclusion does not depend on these choices. Without the format dimension, the best silhouette in bodies falls to 0.20 (cloud without clusters: 0.13); with all 18 body and 25 title dimensions above the shuffled data, to 0.23 and 0.13. A density-based method (DBSCAN) finds at most one sizable group in either location. The only small groups it isolates are templates: 10 `askreddit` posts reading "Inspired by this: [link]", and 19 circlejerk titles repeating the "DAE hate…?" meme.
+The conclusion does not depend on these choices. Without the format dimension, the best silhouette in bodies falls to 0.20 (cloud without clusters: 0.13); with all 18 body and 25 title dimensions above the shuffled data, to 0.23 and 0.13. A density-based method (DBSCAN) finds at most one sizable group in either location. The only small groups it isolates are templates: 10 near-identical `askreddit` posts ("Inspired by this…"), and 19 circlejerk titles repeating the "DAE hate…?" meme.
 
 > Hostile posts do not come in a few discrete styles. They vary continuously along many weak dimensions; the largest describes the format of a post, and the clearest tonal one is how aggressive and profane the wording is.
 
@@ -483,7 +489,7 @@ The conclusion does not depend on these choices. Without the format dimension, t
 
 **Hostility usually goes unanswered.** In about 69% of cases, the two communities do not link again within 90 days of a first hostile link, and fewer than 2% end with a hostile reply.
 
-**But hostility is answered more than friendliness.** A negative link nearly doubles the chance of a negative link back and raises its rate by 70%, after accounting for history, activity and audience overlap.
+**But hostility is answered more than friendliness.** A negative link raises the chance of a negative link back by about 70%, after accounting for history, activity and audience overlap.
 
 **Retaliation happens between acquaintances.** Pairs with more than ten earlier links answer back with hostility in 14% of cases, against 0.4% for strangers, and this is not a matter of activity. On the test set, reviewing the 1% of attacks ranked highest by the detailed-history model catches 20 of 68 escalations, against less than one for random picking.
 
@@ -499,7 +505,7 @@ The conclusion does not depend on these choices. Without the format dimension, t
 - A reverse link is not proof of a deliberate reply, and silence in the hyperlink network does not mean silence on Reddit.
 - Embeddings cover active communities better, and they are learned over the same period as the conflicts.
 - Pairs share communities, so observations are not independent. We use cluster bootstraps where we can; elsewhere, intervals are too narrow.
-- Escalations are rare: the test period holds only 68, so estimates are uncertain. The test period partly overlaps the 2016 data evaluated in our earlier pilot.
+- Escalations are rare: the test period holds only 68, so estimates are uncertain. The test period partly overlaps 2016 data we had already used in a preliminary analysis, so it was not entirely new to us.
 - LIWC and VADER count words; they miss sarcasm and irony.
 - All results are descriptive or predictive associations, not causal effects.
 

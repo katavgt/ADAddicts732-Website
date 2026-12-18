@@ -81,7 +81,15 @@ a:hover { text-decoration-thickness: 2px; }
   max-width: 36rem;
   margin: 0 0 2.25rem;
 }
-.hero-sub, .hero h1 { text-shadow: 0 0 18px var(--mist), 0 0 6px var(--mist); }
+.hero-subtitle {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  line-height: 1.2;
+  max-width: 24ch;
+  margin: -0.6rem 0 1.25rem;
+}
+.hero-sub, .hero h1, .hero-subtitle { text-shadow: 0 0 18px var(--mist), 0 0 6px var(--mist); }
 .button {
   display: inline-block;
   font-family: var(--display);
@@ -513,7 +521,10 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Figure built from two side-by-side panels (RQ4 density map) */
 .story figure.panels { max-width: var(--wide); }
-.story figure.panels img { width: 100%; max-width: 62rem; }
+.panel-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 62rem; margin: 0 auto; }
+.panel-pair img { width: 100%; height: auto; display: block; }
+.panel-label { font-family: var(--display); font-weight: 600; font-size: 1rem; margin: 0 0 0.4rem !important; text-align: center; }
+@media (max-width: 640px) { .panel-pair { grid-template-columns: 1fr; gap: 1.5rem; } }
 
 /* Small bar charts stay aligned with the text column; the large ones use the wide width */
 .viz.compact { max-width: var(--column); }

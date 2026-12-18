@@ -859,6 +859,44 @@
   };
 
   // =====================================================================
+  // Data. What a hostile post looks like (standardized mean differences)
+  // =====================================================================
+  charts.smd = function (root) {
+    var rows = D.smd.rows, cUp = C.hostile, cDown = C.model, lo = -1.2, hi = 1.4;
+    var box = html("div", { "class": "viz-plot" }, root);
+    function draw(W) {
+      box.textContent = "";
+      var narrow = W < 560, rowH = narrow ? 34 : 28, m = { l: narrow ? 134 : 200, r: 44, t: 26, b: 46 };
+      var H = m.t + rowH * rows.length + m.b, iw = W - m.l - m.r;
+      var s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img",
+        "aria-label": "Standardized mean difference between negative and non-negative posts, for the 15 features that differ most" }, box);
+      function X(v) { return m.l + iw * (v - lo) / (hi - lo); }
+      (narrow ? [-1, 0, 1] : [-1, -0.5, 0, 0.5, 1]).forEach(function (v) {
+        svg("line", { x1: X(v), x2: X(v), y1: m.t - 6, y2: H - m.b, stroke: v === 0 ? "#9aa7b4" : C.grid, "stroke-width": v === 0 ? 1.5 : 1 }, s);
+        text(s, X(v), H - m.b + 18, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), { "text-anchor": "middle", "class": "viz-tick" });
+      });
+      text(s, X(0) - 8, m.t - 12, "← lower", { "text-anchor": "end", "class": "viz-tick" });
+      text(s, X(0) + 8, m.t - 12, "higher in negative posts →", { "class": "viz-tick" });
+      text(s, m.l + iw / 2, H - 6, "Standardized mean difference", { "text-anchor": "middle", "class": "viz-axis-title" });
+      rows.forEach(function (r, i) {
+        var y = m.t + rowH * (i + 0.5), v = r.smd, col = v >= 0 ? cUp : cDown, x0 = X(0), w = Math.abs(X(v) - x0);
+        var lines = wrapLabel(r.label, narrow ? 18 : 40);
+        var t = text(s, m.l - 10, y + 4 - (lines.length - 1) * 8, "", { "text-anchor": "end", "class": "viz-label" });
+        lines.forEach(function (l, k) { var ts = svg("tspan", { x: m.l - 10, dy: k ? 16 : 0 }, t); ts.textContent = l; });
+        var p = svg("path", { d: v >= 0 ? barPath(x0, y - 7, w, 14) : barPath(0, 0, w, 14), fill: col }, s);
+        if (v < 0) p.setAttribute("transform", "translate(" + x0 + "," + (y + 7) + ") rotate(180)");
+        text(s, v >= 0 ? X(v) + 6 : X(v) - 6, y + 4, (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2), { "text-anchor": v >= 0 ? "start" : "end", "class": "viz-value" });
+        var hit = svg("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent", "class": "viz-hit" }, s);
+        bindTip(hit, function () { return { title: r.label + " (" + r.id + ")", lines: [
+          { value: (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2), label: v >= 0 ? "higher in negative posts" : "lower in negative posts", color: col }] }; });
+      });
+    }
+    responsive(box, draw);
+    tableView(root, "Standardized mean difference between negative and non-negative posts (all 858,488 links), for the 15 features with the largest absolute value.",
+      ["Feature", "Variable", "SMD"], rows.map(function (r) { return [r.label, r.id, (r.smd >= 0 ? "+" : "−") + Math.abs(r.smd).toFixed(2)]; }));
+  };
+
+  // =====================================================================
   // RQ4. How hostile posts differ from their community's usual posts
   // =====================================================================
   charts.shift = function (root) {
