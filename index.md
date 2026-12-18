@@ -486,4 +486,15 @@ Because there are no discrete styles, the next steps work with each post's **pos
 
 **The enemy of my enemy is not obviously my friend.** A common target does not make two communities more likely to connect once overlap is taken into account, and when they do connect, their first link is negative twice as often as usual.
 
-**Hostility is a continuum, not a set of styles.** Once each community's usual writing is removed, hostile posts form one continuous cloud. They vary along several dim
+**Hostility is a continuum, not a set of styles.** Once each community's usual writing is removed, hostile posts form one continuous cloud. They vary along several dimensions, the clearest being how aggressive and profane the wording is, but they do not split into distinct groups.
+
+### Limitations
+
+- The sentiment label is a classifier's prediction, not ground truth. In a random sample of 20 hostile body posts, only about half were clearly hostile towards the linked community.
+- A reverse link is not proof of a deliberate reply, and silence in the hyperlink network does not mean silence on Reddit.
+- Embeddings cover active communities better, and they are learned over the same period as the conflicts.
+- Pairs share communities, so observations are not independent. We use cluster bootstraps where we can; elsewhere, intervals are too narrow.
+- Escalations are rare: the test period holds only 68, so estimates are uncertain. The test period partly overlaps the 2016 data evaluated in our earlier pilot.
+- All results are descriptive or predictive associations, not causal effects.
+
+We used generative AI tools to help with coding, debugging and writing. The team reviewed and edited all code, results and text.
