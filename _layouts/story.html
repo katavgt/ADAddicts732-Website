@@ -3,8 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ site.title }}</title>
+  <title>{{ site.title }}: {{ site.subtitle }}</title>
   <meta name="description" content="{{ site.description }}">
+  <!-- Preview card when the link is shared (Slack, LinkedIn, messaging apps) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ site.title }}: {{ site.subtitle }}">
+  <meta property="og:description" content="{{ site.description }}">
+  <meta property="og:url" content="https://katavgt.github.io/ADAddicts732-Website/">
+  <meta property="og:image" content="https://katavgt.github.io/ADAddicts732-Website/assets/img/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{{ site.baseurl }}/assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +44,7 @@
     <canvas class="hero-network" aria-hidden="true"></canvas>
     <div class="hero-text">
       <h1>{{ site.title }}</h1>
+      <p class="hero-subtitle">{{ site.subtitle }}</p>
       <p class="hero-sub">{{ site.description }}</p>
       <a class="button" href="#intro">Start reading</a>
     </div>
