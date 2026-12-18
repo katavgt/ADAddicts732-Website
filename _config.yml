@@ -1,20 +1,29 @@
 title: "Shared Interests, Shared Enemies"
+subtitle: "How Conflict Shapes Reddit Communities"
 short_title: "Shared Enemies"
 description: "What happens after one Reddit community attacks another? Three and a half years of links between 67,180 subreddits."
 
 # Footer: team and links
+# Roles follow the "Contributions" section of the project README.
 team:
   - name: Aurélien Delille
+    role: "Chapters 1 and 4"
   - name: Eloi Dumazy
+    role: "Chapter 1"
   - name: Katharina Vogt
+    role: "Chapter 2, website"
   - name: Margaux Mottard
+    role: "Chapters 2 and 3"
   - name: Maud Capdeville
+    role: "Chapter 3"
 
 links:
   - title: Project repository
     url: https://github.com/epfl-ada/ada2026-ada-2026-project-group-66
+  - title: Who did what
+    url: https://github.com/epfl-ada/ada2026-ada-2026-project-group-66#contributions
   - title: Website repository
-    url: https://github.com/katavgt/ADA-Template
+    url: https://github.com/katavgt/ADAddicts732-Website
   - title: Applied Data Analysis (CS-401)
     url: https://epfl-ada.github.io/
   - title: Reddit Hyperlink Network (SNAP)
