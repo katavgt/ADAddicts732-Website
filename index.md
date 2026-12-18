@@ -323,19 +323,20 @@ We train logistic regressions that differ only in their inputs:
 - **Network:** adds how many communities A and B link to and receive links from, and how many enemies they share.
 - **Text:** adds 15 features describing the tone of the attack (sentiment, anger, swearing, *we* and *they*, length).
 
-We also try a random forest. All choices are made on the validation period; only the two final candidates are scored, once, on the test period.
+We also try a random forest. We use validation results to choose our models, then evaluate two logistic regressions on the test period, one with detailed history alone and one with text added.
 
 <div class="viz">
-  <p class="viz-title">Detailed history does the work; text, network and forests add nothing reliable</p>
+  <p class="viz-title">How much can we predict from history alone?</p>
   <p class="viz-sub">Average precision with 95% bootstrap intervals. Hover a row for the values.</p>
   <div data-chart="models"></div>
   <p class="viz-caption">Figure 13. Validation average precision of every model, and test average precision of the two final models.</p>
 </div>
 
 - **History is the signal.** Detailed history more than doubles the average precision of basic history on validation (0.242 against 0.103, difference 95% CI 0.070–0.233).
-- **The tone of the attack adds nothing.** Text alone barely beats chance (0.023). Added to detailed history, it looked promising on validation (+0.037, 95% CI −0.011 to +0.076), but the gain vanished on the test period (−0.002, 95% CI −0.037 to +0.039).
-- **More is not better.** Network features and a random forest did not beat the detailed-history logistic regression.
-- **Escalation does not follow the most aggressive messages.** Attacks that get a hostile reply are longer and use more *we* and *they*, but contain slightly *less* anger and swearing.
+- **Does the wording help?** Text alone scored 0.023 AP on validation, compared with 0.013 for a constant score. Added to detailed history, it looked promising on validation (+0.037, 95% CI −0.011 to +0.076), but the gain vanished on the test period (−0.002, 95% CI −0.037 to +0.039).
+- **What about the network?** Adding network features to detailed history lowered validation AP from 0.242 to 0.204.
+- **Would a random forest do better?** With the same history and text features, logistic regression scored higher on validation (0.279 vs 0.252), though the gap was too uncertain to call a clear winner.
+- **Angrier posts didn’t stand out.** On average, attacks that get a hostile reply are longer and use more *we* and *they*, but contain slightly *less* anger and swearing.
 
 <div class="viz">
   <p class="viz-title">The gain from text seen on validation vanished on the test period</p>
@@ -346,7 +347,7 @@ We also try a random forest. All choices are made on the validation period; only
 
 ### If you could only watch a few attacks
 
-On the test period, the final model scores **AP = 0.199** (95% CI 0.124–0.288), about 20 times the constant score. What does that mean in practice? Imagine a moderator who can only review some attacks, in the order the model ranks them.
+On the test period, the detailed-history model scores **AP = 0.199** (95% CI 0.124–0.288), about 20 times the AP of a constant score. What does that mean in practice? Imagine a moderator who can only review some attacks, in the order the model ranks them.
 
 <div class="viz">
   <p class="viz-title">Watching 1% of attacks catches 20 of the 68 escalations; random picking would catch less than one</p>
@@ -355,7 +356,7 @@ On the test period, the final model scores **AP = 0.199** (95% CI 0.124–0.288)
   <p class="viz-caption">Figure 15. Escalations found when inspecting attacks from the highest to the lowest model score (detailed history), compared with random picking.</p>
 </div>
 
-The model is useful for prioritising, but far from perfect. Its top 1% (67 attacks) holds 20 escalations and 47 false alerts. Even the very top of the ranking is often wrong: the test event ranked highest by the model with text, `nintendoswitch` → `tomorrow`, was never answered.
+The model is useful for prioritising, but far from perfect. Its top 1% (67 attacks) holds 20 escalations and 47 false alerts. The model with text also missed the mark on its highest-ranked event. After `nintendoswitch` → `tomorrow`, we observed no hostile link back within 30 days.
 
 <div class="viz">
   <p class="viz-title">What the model looks at: the relationship and the target's recent activity</p>
@@ -364,7 +365,7 @@ The model is useful for prioritising, but far from perfect. Its top 1% (67 attac
   <p class="viz-caption">Figure 16. Permutation importance of the seven most important features of the detailed-history model, on validation.</p>
 </div>
 
-What does the model look at? Scrambling whether **B had linked to A before** drops its average precision from 0.242 to about 0.05, and scrambling **B's activity in the last 30 days** drops it to about 0.08. This shows what the model uses, not what *causes* escalation.
+What does the model look at? Scrambling **how often B had linked to A before** drops its average precision from 0.242 to about 0.05, and scrambling **B's activity in the last 30 days** drops it to about 0.08. This shows what the model uses, not what *causes* escalation.
 
 <div class="method">
 <details>
@@ -373,7 +374,7 @@ What does the model look at? Scrambling whether **B had linked to A before** dro
 \[\hat y = \sigma\!\left(\beta_0 + \sum_{j=1}^{p} \beta_j z_j\right), \qquad \sigma(u) = \frac{1}{1 + e^{-u}}\]
 <p>The coefficients are learned on the training period by minimising a class-weighted log-loss with an L2 penalty:</p>
 \[\min_{\beta} \; \frac{1}{2}\lVert \beta \rVert^2 + C \sum_{i} w_{y_i}\Big[-y_i \log \hat y_i - (1 - y_i)\log(1 - \hat y_i)\Big]\]
-<p>The weights \(w_y\) give the rare escalations more importance, and \(C\) is chosen on validation among 0.001, 0.01, 0.1, 1 and 10. Counts are transformed with \(\log(1+x)\) and features are standardised with training statistics only. Because of the class weights, \(\hat y\) ranks events; it is not a calibrated probability. The random forest (200 trees, depth 4 or 8, at least 10 or 30 events per leaf) uses the same features.</p>
+<p>The weights \(w_y\) give the rare escalations more importance, and \(C\) is chosen on validation among 0.001, 0.01, 0.1, 1 and 10. Counts are transformed with \(\log(1+x)\) and features are standardised with training statistics only. Because of the class weights, \(\hat y\) ranks events; it is not a calibrated probability. The random forest (200 trees, depth 4 or 8, at least 10 or 30 events per leaf) uses detailed history and the same 15 text features.</p>
 <p>If we raise an alert for every event above a threshold, precision is the share of alerts that are real escalations and recall the share of escalations that get an alert. Average precision summarises the whole precision–recall curve:</p>
 \[\text{AP} = \sum_k \left(R_k - R_{k-1}\right) P_k\]
 <p>where \(P_k\) and \(R_k\) are the precision and recall at the \(k\)-th threshold. Intervals come from 1,000 bootstrap resamples of the events; two models are compared on the same resamples (paired bootstrap). The permutation importance of feature \(j\) is the drop in AP when that feature is shuffled across validation events, averaged over 10 shuffles.</p>
@@ -388,7 +389,7 @@ What does the model look at? Scrambling whether **B had linked to A before** dro
   <p class="chapter-q">Do hostile posts come in recurring styles? Do some communities favour particular ones, and is the style associated with the target's response?</p>
 </header>
 
-Chapter 3 showed that the overall tone of an attack says little about the reply. But "tone" averages very different things: an insult, a mocking remark, a long argued criticism. This chapter asks whether hostile posts fall into distinct **styles**, using the 86 text features of each post.
+In chapter 3, the wording of an attack gave us little extra help once we knew the communities’ history. But "tone" averages very different things: an insult, a mocking remark, a long argued criticism. This chapter asks whether hostile posts fall into distinct **styles**, using the 86 text features of each post.
 
 ### The material
 
@@ -479,21 +480,10 @@ Because there are no discrete styles, the next steps work with each post's **pos
 
 **But hostility is answered more than friendliness.** A negative link nearly doubles the chance of a negative link back and raises its rate by 70%, after accounting for history, activity and audience overlap.
 
-**Retaliation happens between acquaintances.** Pairs with more than ten earlier links answer back with hostility in 14% of cases, compared with 0.4% for strangers, and this is not a matter of activity. History, not tone, is also what makes escalation predictable: on attacks the model never saw, watching the riskiest 1% catches 20 of 68 escalations, against less than one for random picking.
+**Retaliation happens between acquaintances.** Pairs with more than ten earlier links answer back with hostility in 14% of cases, compared with 0.4% for strangers, and this is not a matter of activity. On the test set, reviewing the 1% of attacks ranked highest by the detailed-history model catches 20 of 68 escalations, against less than one for random picking.
 
-**Replies are not angrier, and tone does not predict them.** A hostile reply is barely more negative than the attack, and the words of the attack add nothing to the prediction.
+**How much does tone tell us?** We found no clear increase in anger from attack to reply. Adding the 15 language features to detailed history gave no clear improvement in predicting a hostile link back.
 
 **The enemy of my enemy is not obviously my friend.** A common target does not make two communities more likely to connect once overlap is taken into account, and when they do connect, their first link is negative twice as often as usual.
 
-**Hostility is a continuum, not a set of styles.** Once each community's usual writing is removed, hostile posts form one continuous cloud. They vary along several dimensions, the clearest being how aggressive and profane the wording is, but they do not split into distinct groups.
-
-### Limitations
-
-- The sentiment label is a classifier's prediction, not ground truth. In a random sample of 20 hostile body posts, only about half were clearly hostile towards the linked community.
-- A reverse link is not proof of a deliberate reply, and silence in the hyperlink network does not mean silence on Reddit.
-- Embeddings cover active communities better, and they are learned over the same period as the conflicts.
-- Pairs share communities, so observations are not independent. We use cluster bootstraps where we can; elsewhere, intervals are too narrow.
-- Escalations are rare: the test period holds only 68, so all prediction intervals are wide.
-- All results are descriptive or predictive associations, not causal effects.
-
-We used generative AI tools to help with coding, debugging and writing. The team reviewed and edited all code, results and text.
+**Hostility is a continuum, not a set of styles.** Once each community's usual writing is removed, hostile posts form one continuous cloud. They vary along several dim

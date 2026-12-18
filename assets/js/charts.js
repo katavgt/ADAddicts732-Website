@@ -566,7 +566,7 @@
   charts.models = function (root) {
     var M = D.models, rows = M.rows.slice().sort(function (a, b) { return a.val[0] - b.val[0]; });
     var legend = html("div", { "class": "viz-legend" }, root);
-    [["Validation (used to choose models)", C.other], ["Test (held out, evaluated once)", C.hostile]].forEach(function (l) {
+    [["Validation (used to choose models)", C.other], ["Test (two final models)", C.hostile]].forEach(function (l) {
       var it = html("span", {}, legend); html("i", { style: "background:" + l[1] }, it); it.appendChild(document.createTextNode(l[0]));
     });
     var box = html("div", { "class": "viz-plot" }, root);
@@ -795,7 +795,7 @@
         days_since_pair_link: "Days since last A–B link", target_activity_30d: "B's activity, last 30 days" };
       return { label: r.label, short: shortLabels[r.id], value: r.mean, lo: Math.max(0, r.mean - r.sd), hi: r.mean + r.sd, color: i < 2 ? C.model : "#7f9cbc",
         tip: function () { return { title: r.label, lines: [
-          { value: "−" + r.mean.toFixed(3), label: "average precision when scrambled", color: C.model },
+          { value: "−" + r.mean.toFixed(3), label: "change in AP when shuffled", color: C.model },
           { value: (I.ap - r.mean).toFixed(3), label: "average precision left (from " + I.ap.toFixed(3) + ")" },
           { value: "± " + r.sd.toFixed(3), label: "SD over 10 scrambles" }] }; } };
     });
